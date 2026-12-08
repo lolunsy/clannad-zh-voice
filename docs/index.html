@@ -250,6 +250,55 @@
     .notes h2 { margin: 0 0 8px; color: var(--ink); font-size: 18px; }
     .notes ul { margin: 0; padding-left: 1.2em; }
     .notes a { color: var(--accent); }
+    .notes .more { margin: 10px 0 0; }
+
+    .pick { margin-top: 40px; }
+    .pick h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+    .pick .lead { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .pick-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pick-card h3 { margin: 0; font-size: 18px; font-weight: 600; }
+    .pick-card .hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .pick-card .hint code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .pick-card ol { margin: 0; padding-left: 1.3em; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .dl {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .dl:hover { border-color: rgba(242, 165, 124, 0.85); }
+    .dl .name { word-break: break-all; }
+    .dl .size { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dl.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+    .dl.primary .size { color: rgba(40, 24, 20, 0.75); }
+    .pick .foot { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .pick .foot a { color: var(--accent); }
 
     .pv { margin-top: 40px; }
     .pv h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
@@ -272,6 +321,11 @@
       line-height: 1.7;
     }
 
+    @media (max-width: 900px) {
+      .dl { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .dl .name { word-break: normal; overflow-wrap: anywhere; }
+    }
+
     @media (max-width: 520px) {
       header { min-height: 380px; }
       .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -289,7 +343,7 @@
       <h1>把游戏的语音，换成中文</h1>
       <p>38527 条中文语音，重制版和 Steam 原版都能装。下面是 20 个角色各一句的试听，点一下就能听。</p>
       <div class="cta">
-        <a class="primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0">下载语音包</a>
+        <a class="primary" href="#pick">选哪一版 / 下载</a>
         <a href="#cast">角色试听</a>
         <a href="#pv">看介绍视频</a>
         <a href="https://github.com/lolunsy/clannad-zh-voice">仓库与说明</a>
@@ -298,6 +352,48 @@
   </header>
 
   <main>
+    <section class="pick" id="pick">
+      <h2>怎么装</h2>
+      <p class="lead">先看你玩的是哪一版，两条线各装各的。语音包两条线共用，都要下；安装程序按版本二选一。</p>
+      <div class="pick-grid">
+        <article class="pick-card">
+          <h3>重制版</h3>
+          <p class="hint">游戏目录里有 <code>clannad-remake.exe</code>。游戏里可以直接切换汉语和日语。</p>
+          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip">
+            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">677 MB · 语音包</span>
+          </a>
+          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake-setup.exe">
+            <span class="name">CLANNAD-zh-voice-remake-setup.exe</span><span class="size">2.7 MB · 安装程序</span>
+          </a>
+          <ol>
+            <li>解压语音包，得到 <code>CLANNAD中文语音</code> 文件夹</li>
+            <li>把安装程序放进这个文件夹，运行</li>
+            <li>路径选重制版目录</li>
+          </ol>
+        </article>
+        <article class="pick-card">
+          <h3>Steam 原版</h3>
+          <p class="hint">游戏目录里有 <code>SiglusEngine_Steam.exe</code>。进游戏前用桌面的「CLANNAD 中文语音」选语言。</p>
+          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip">
+            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">677 MB · 语音包</span>
+          </a>
+          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-steam-setup.exe">
+            <span class="name">CLANNAD-zh-voice-steam-setup.exe</span><span class="size">237 MB · 安装程序</span>
+          </a>
+          <ol>
+            <li>解压语音包，得到 <code>CLANNAD中文语音</code> 文件夹</li>
+            <li>把安装程序放进这个文件夹，运行</li>
+            <li>路径选 Steam 的游戏目录，生成语音库需要一段时间</li>
+          </ol>
+        </article>
+      </div>
+      <p class="foot">
+        只想装重制版、想一次下完：<a href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake.zip">CLANNAD-zh-voice-remake.zip</a>（681 MB），语音和安装程序已经放在一起，解压就能装。<br>
+        安装程序会检查旁边的「语音」文件夹，缺了会提示，不会装错。以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。<br>
+        语音包不含游戏本体，需要你自己有正版。重制版本体：<a href="https://github.com/MuRongxin/CLANNAD-remake">MuRongxin/CLANNAD-remake</a>，要用资源包约 2.86 GB 的外接版。
+      </p>
+    </section>
+
     <div class="bar-top" id="cast">
       <div>
         <h2>角色试听</h2>
@@ -315,7 +411,9 @@
         <li>牡丹在包里保留日语原音，这里不提供试听。</li>
         <li>另外 4002 条按制作时的决定留成日语，没有放进公开压缩包。</li>
         <li>立绘与页头取自重制版自带的美术资源；原作归 Key / Visual Arts，重制版归慕容欣。</li>
+        <li>语音由 AI 语音合成模型生成，不是原版声优录制的中文配音。本项目非官方。</li>
       </ul>
+      <p class="more">完整说明见仓库里的 <a href="https://github.com/lolunsy/clannad-zh-voice/blob/main/DISCLAIMER.md">DISCLAIMER.md</a>。</p>
     </section>
 
     <section class="pv" id="pv">
@@ -331,26 +429,26 @@
 
   <script>
     const cast = [
-      { name: "古河渚", file: "voice-080.ogg", text: "「你喜欢这所学校吗？」", dur: 2.9 },
-      { name: "藤林杏", file: "voice-342600080.ogg", text: "「不过你昨天挺帅的嘛。」", dur: 3.0 },
-      { name: "一之濑琴美", file: "voice-441500060.ogg", text: "「边上的，更好吃。」", dur: 3.6 },
-      { name: "坂上智代", file: "voice-042501120.ogg", text: "「我听说你们老是迟到。」", dur: 2.3 },
-      { name: "伊吹风子", file: "voice-042600840.ogg", text: "「啊…怪人。」", dur: 2.1 },
-      { name: "宫泽有纪宁", file: "voice-541800020.ogg", text: "「欢迎光临～」", dur: 1.5 },
-      { name: "藤林椋", file: "voice-451100840.ogg", text: "「这次绝不会再松手了。」", dur: 2.8 },
-      { name: "春原阳平", file: "voice-041400320.ogg", text: "「可是，音量开的已经很小了。」", dur: 3.1 },
-      { name: "相乐美佐枝", file: "voice-750004900.ogg", text: "「咦，是女生宿舍的学生？」", dur: 1.9 },
-      { name: "古河秋生", file: "voice-042504360.ogg", text: "「还挺有一套的嘛…臭小子。」", dur: 2.6 },
-      { name: "古河早苗", file: "voice-642703040.ogg", text: "「很简单的。我来教你吧？」", dur: 2.9 },
-      { name: "伊吹公子", file: "voice-730000920.ogg", text: "「因为大家都十分优秀。」", dur: 1.9 },
+      { name: "古河渚", file: "voice-080.ogg", text: "「你喜欢这所学校吗？」", dur: 2.8 },
+      { name: "藤林杏", file: "voice-342600080.ogg", text: "「不过你昨天挺帅的嘛。」", dur: 2.5 },
+      { name: "一之濑琴美", file: "voice-441500060.ogg", text: "「边上的，更好吃。」", dur: 2.9 },
+      { name: "坂上智代", file: "voice-042501120.ogg", text: "「我听说你们老是迟到。」", dur: 1.8 },
+      { name: "伊吹风子", file: "voice-042600840.ogg", text: "「啊…怪人。」", dur: 1.6 },
+      { name: "宫泽有纪宁", file: "voice-541800020.ogg", text: "「欢迎光临～」", dur: 1.1 },
+      { name: "藤林椋", file: "voice-451100840.ogg", text: "「这次绝不会再松手了。」", dur: 2.4 },
+      { name: "春原阳平", file: "voice-041400320.ogg", text: "「可是，音量开的已经很小了。」", dur: 2.8 },
+      { name: "相乐美佐枝", file: "voice-750004900.ogg", text: "「咦，是女生宿舍的学生？」", dur: 2.4 },
+      { name: "古河秋生", file: "voice-042504360.ogg", text: "「还挺有一套的嘛…臭小子。」", dur: 3.2 },
+      { name: "古河早苗", file: "voice-642703040.ogg", text: "「很简单的。我来教你吧？」", dur: 2.5 },
+      { name: "伊吹公子", file: "voice-730000920.ogg", text: "「因为大家都十分优秀。」", dur: 2.4 },
       { name: "春原芽衣", file: "voice-740032000.ogg", text: "「…这都是哥哥的功劳呢。」", dur: 2.5 },
-      { name: "幸村俊夫", file: "voice-042201020.ogg", text: "「…不来么。」", dur: 1.5 },
-      { name: "芳野祐介", file: "voice-710000040.ogg", text: "「我说过好几遍了…」", dur: 1.4 },
+      { name: "幸村俊夫", file: "voice-042201020.ogg", text: "「…不来么。」", dur: 1.0 },
+      { name: "芳野祐介", file: "voice-710000040.ogg", text: "「我说过好几遍了…」", dur: 2.0 },
       { name: "柊胜平", file: "voice-760000080.ogg", text: "「什，什么情况？！刚才发生什么了？！」", dur: 3.0 },
-      { name: "冈崎直幸", file: "voice-042203380.ogg", text: "「那得好好珍藏才行。」", dur: 1.9 },
+      { name: "冈崎直幸", file: "voice-042203380.ogg", text: "「那得好好珍藏才行。」", dur: 2.4 },
       { name: "牡丹", file: null, text: "「嚼啊嚼…嚼啊嚼…」", dur: 0, note: "保留日语原音" },
-      { name: "其他角色", file: "voice-750017020.ogg", text: "「那时我还是个小学生。」", dur: 3.0 },
-      { name: "冈崎汐", file: "voice-680201020.ogg", text: "「…想去旅行。」", dur: 2.4 }
+      { name: "其他角色", file: "voice-750017020.ogg", text: "「那时我还是个小学生。」", dur: 2.4 },
+      { name: "冈崎汐", file: "voice-680201020.ogg", text: "「…想去旅行。」", dur: 2.1 }
     ];
 
     const grid = document.getElementById("grid");
