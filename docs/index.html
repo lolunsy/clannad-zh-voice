@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLANNAD 中文语音试听</title>
+  <style>
+    :root {
+      --bg: #1b1730;
+      --card: rgba(255, 248, 242, 0.08);
+      --card-on: rgba(255, 186, 140, 0.22);
+      --ink: #f7efe8;
+      --muted: #cbb8c4;
+      --line: rgba(255, 236, 220, 0.16);
+      --accent: #f0a37a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, rgba(240, 163, 122, 0.28), transparent 60%),
+        linear-gradient(180deg, #2a2148 0%, var(--bg) 42%, #24182a 100%);
+      min-height: 100vh;
+    }
+    header {
+      position: relative;
+      height: 320px;
+      overflow: hidden;
+      display: grid;
+      place-items: end start;
+    }
+    header img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+    }
+    header .veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 12, 32, 0.15), rgba(27, 23, 48, 0.92));
+    }
+    header .copy {
+      position: relative;
+      padding: 0 7vw 36px;
+    }
+    h1 { margin: 0 0 8px; font-size: 40px; font-weight: 600; letter-spacing: 0.04em; }
+    header p { margin: 0; color: var(--muted); font-size: 16px; }
+    main { width: min(1080px, calc(100% - 40px)); margin: -18px auto 64px; }
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .lead a { color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    button.person {
+      appearance: none;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: inherit;
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button.person:hover { border-color: rgba(240, 163, 122, 0.7); }
+    button.person.playing {
+      background: var(--card-on);
+      border-color: var(--accent);
+    }
+    button.person:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+    .name { display: block; font-size: 18px; margin-bottom: 8px; }
+    .hint { color: var(--muted); font-size: 13px; }
+    footer {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto 40px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="header.jpg" alt="">
+    <div class="veil"></div>
+    <div class="copy">
+      <h1>中文语音试听</h1>
+      <p>点一个角色，听这一句。再点一次，或点别人，会换掉正在播的声音。</p>
+    </div>
+  </header>
+  <main>
+    <p class="lead">
+      对应重制版「设置 → 角色语音」里的试听。重制版本体：
+      <a href="https://github.com/MuRongxin/CLANNAD-remake">MuRongxin/CLANNAD-remake</a>
+      · 安装包：
+      <a href="https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0">CLANNAD-zh-voice.zip</a>
+    </p>
+    <div class="grid" id="cast"></div>
+  </main>
+  <footer>
+    页头是为本语音包画的黄昏与花瓣，不是游戏原画。牡丹这一条按制作决定保留日语，这里不播放原声。
+  </footer>
+  <script>
+    const cast = [
+      ["古河渚", "voice-080.ogg"],
+      ["藤林杏", "voice-342600080.ogg"],
+      ["一之濑琴美", "voice-441500060.ogg"],
+      ["坂上智代", "voice-042501120.ogg"],
+      ["伊吹风子", "voice-042600840.ogg"],
+      ["宫泽有纪宁", "voice-541800020.ogg"],
+      ["藤林椋", "voice-451100840.ogg"],
+      ["春原阳平", "voice-041400320.ogg"],
+      ["相乐美佐枝", "voice-750004900.ogg"],
+      ["古河秋生", "voice-042504360.ogg"],
+      ["古河早苗", "voice-642703040.ogg"],
+      ["伊吹公子", "voice-730000920.ogg"],
+      ["春原芽衣", "voice-740032000.ogg"],
+      ["幸村俊夫", "voice-042201020.ogg"],
+      ["芳野祐介", "voice-710000040.ogg"],
+      ["柊胜平", "voice-760000080.ogg"],
+      ["冈崎直幸", "voice-042203380.ogg"],
+      ["牡丹", null],
+      ["其他角色", "voice-750017020.ogg"],
+      ["冈崎汐", "voice-680201020.ogg"]
+    ];
+    const root = document.getElementById("cast");
+    const audio = new Audio();
+    let current = null;
+    cast.forEach(([name, file]) => {
+      const button = document.createElement("button");
+      button.className = "person";
+      button.type = "button";
+      button.innerHTML = `<span class="name">${name}</span><span class="hint">${file ? "试听" : "这句保留日语"}</span>`;
+      if (!file) {
+        button.disabled = true;
+      } else {
+        button.addEventListener("click", () => {
+          if (current === button && !audio.paused) {
+            audio.pause();
+            button.classList.remove("playing");
+            button.querySelector(".hint").textContent = "试听";
+            return;
+          }
+          if (current) {
+            current.classList.remove("playing");
+            current.querySelector(".hint").textContent = "试听";
+          }
+          current = button;
+          audio.src = "preview/" + file;
+          audio.play();
+          button.classList.add("playing");
+          button.querySelector(".hint").textContent = "播放中";
+        });
+      }
+      root.appendChild(button);
+    });
+    audio.addEventListener("ended", () => {
+      if (!current) return;
+      current.classList.remove("playing");
+      current.querySelector(".hint").textContent = "试听";
+    });
+  </script>
+</body>
+</html>

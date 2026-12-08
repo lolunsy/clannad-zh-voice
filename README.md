@@ -2,6 +2,8 @@
 
 这个项目有两条线，各装各的游戏，互不代替。
 
+试听每个角色的一句中文：[试听页](https://lolunsy.github.io/clannad-zh-voice/)。
+
 | | 重制版语音 | Steam 原版语音 |
 | --- | --- | --- |
 | 装到哪里 | 重制版目录，里面有 `clannad-remake.exe` | Steam 目录，里面有 `SiglusEngine_Steam.exe` |
