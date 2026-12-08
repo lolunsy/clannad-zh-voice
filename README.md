@@ -1,61 +1,72 @@
 # CLANNAD 中文语音
 
-给 [CLANNAD 重制版](https://github.com/MuRongxin/CLANNAD-remake) 用的中文语音。下载 Release 里的压缩包，解压后运行安装程序，选择重制版所在的文件夹即可。
+这里有两套语音，对应两个完全不同的游戏目录。下载前先看清自己玩的是哪一套，不要装错地方。
+
+| | 重制版 | Steam 原版 |
+| --- | --- | --- |
+| 游戏 | [CLANNAD 重制版](https://github.com/MuRongxin/CLANNAD-remake) | Steam 里购买的《CLANNAD》 |
+| 认哪个文件 | `clannad-remake.exe` | `SiglusEngine_Steam.exe` |
+| 资源包 | 约 2.86 GB 的外接版 | 游戏自己的 `koe` |
+| 本仓库的下载 | 有，见下方「重制版」 | 语音库不提供下载，原因见下方「原版」 |
+| 在哪里选语言 | 游戏里：设置 → 角色语音 | 游戏外面的启动器，进游戏前选好 |
 
 重制版地址：<https://github.com/MuRongxin/CLANNAD-remake>
 
-## 下载
+## 感谢重制版
 
-打开 [Releases](https://github.com/lolunsy/clannad-zh-voice/releases)，下载 `CLANNAD中文语音-重制版.zip`（约 681 MB）。
+中文语音能以散文件放进游戏、也能在设置里换回日语，是因为慕容欣的重制版本来就把角色语音留在外部，并做成了可以阅读的现代版本。这一版的画面、字体和操作都比重制前舒服，语音只是加在上面的一层。
 
-压缩包里有安装程序和中文语音。两者要留在同一个文件夹里。
+想玩中文语音，请优先用重制版。它和这套语音是同一条路：句子在重制版里读，中文和日语可以随时换。Steam 原版是另一条路，给还留在旧引擎里的安装，不要和重制版装进同一个文件夹。
 
-## 需要哪一版游戏
+## 重制版
 
-用作者的外接版：目录里有 `clannad-remake.exe`，`standard.pak` 大约 2.86 GB。这一版会先读 `assets\audio` 里的语音文件，没有的句子再去读你自己的 Steam 原版。
+下载 [Release](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0) 里的 `CLANNAD-zh-voice-remake.zip`（约 681 MB）。压缩包里是安装程序和 38527 条中文语音，两者要留在同一个文件夹里。
 
-资源包大约 4.36 GB 的全量版不能用这个包。安装程序认错目录时会拒绝，或者只复制语音、不替换游戏程序。
+请安装作者发布的外接版：目录里有 `clannad-remake.exe`，`standard.pak` 大约 2.86 GB。这一版先读 `assets\audio` 里的语音，没有的句子再去读你自己的 Steam 原版。
 
-日语原声使用你电脑上已购买的 Steam《CLANNAD》，本包不附带游戏，也不附带日语录音。
-
-## 安装
+资源包大约 4.36 GB 的全量版不能用这个包。
 
 1. 解压整个文件夹，不要只拿出安装程序。
 2. 运行 `CLANNAD中文语音-重制版-安装.exe`。
-3. 路径选择重制版目录（里面有 `clannad-remake.exe`）。不要选 Steam 原版目录。
-4. 从原来的游戏图标进入。桌面上会多一个「CLANNAD 中文语音」。
+3. 路径选择重制版目录。安装程序若发现 `SiglusEngine_Steam.exe`，会停下来，避免装进 Steam 原版。
+4. 之后仍从原来的游戏图标进入。桌面上会多一个「CLANNAD 中文语音」。
 
-## 切换语言
+资源包和切换程序是同一次构建时，进游戏后打开「设置 → 角色语音」，在「日语」和「汉语」之间切换，不用重启。
 
-资源包和切换程序是同一次构建时，进入游戏后打开「设置 → 角色语音」，在「日语」和「汉语」之间切换，不用重启。
+作者若重做了资源包，安装仍会完成，中文语音仍然可用，游戏里的切换按钮暂时不会换上。这时用桌面上的「CLANNAD 中文语音」选择日语。作者只改版本号、资源包没变时，重新安装就会装上游戏内切换。
 
-作者若重做了资源包，安装仍会完成，中文语音仍然可用，但游戏里的切换按钮暂时不会换上。这时用桌面上的「CLANNAD 中文语音」选择日语。作者只改版本号、资源包没变时，重新安装即可装上游戏内切换。
+感叹和无词句共 4002 条不在压缩包里。这些句子用你自己 Steam 原版里的日语。本包不附带游戏程序，也不附带日语录音。
 
-感叹和无词句共 4002 条不在这个压缩包里。这些句子用你自己 Steam 原版里的日语。
+## Steam 原版
 
-## 这个仓库里有什么
+这一套只认 Steam 安装目录，也就是里面有 `SiglusEngine_Steam.exe` 和 `koe` 的那个文件夹。不要选重制版目录。
+
+安装时不会删掉日语。`koe` 会改名为 `koe.ja`，中文放在旁边的 `koe.zh`，游戏读到的 `koe` 只是一个目录联接，指向其中一边。用启动器「CLANNAD 中文语音」在进游戏前选择汉语或日语，再开始。原版游戏里面没有语音设置，对话途中不能换。之后从 Steam 里直接开始，会沿用上次的选择。
+
+Steam 的「验证游戏文件完整性」会把语音恢复成日语。验证之后再安装一次，就会重新接上中文，`koe.ja` 里的原声还在。
+
+原版语音库没有放进 Release。那些档案要整包替换游戏的 `koe`，没做成中文的句子仍是游戏原声。公开上传等于把原作录音再发出去，所以这里只保留安装脚本 `installer/setup-steam.iss` 和说明 `installer/说明-原版.txt`。
+
+## 仓库里的源码
 
 | 路径 | 内容 |
 | --- | --- |
-| `launcher` | 启动器源码。进游戏前选择汉语或日语 |
-| `installer` | 安装脚本。语音文件放在安装程序旁边，不写进安装程序里 |
-| Release 压缩包 | 可直接安装的中文语音，38527 条 |
+| `launcher` | 启动器。重制版可在进游戏前选语言；原版用它切换 `koe` 的联接 |
+| `installer/setup-remake.iss` | 重制版安装脚本 |
+| `installer/setup-steam.iss` | Steam 原版安装脚本 |
+| `installer/pack_ovk.py` | 从本机的 Steam `koe` 和中文语音生成原版语音库。只读游戏目录，不往游戏里写 |
 
-原版（Siglus）的整库语音没有放上来。那些档案里还留着游戏原声，不能公开分发。
-
-## 自己编译启动器
-
-需要 Rust。
+自己编译启动器需要 Rust：
 
 ```text
 cd launcher
 cargo build --release
 ```
 
-安装包用 [Inno Setup 6](https://jrsoftware.org/isdl.php) 编译 `installer\setup-remake.iss`。编译前把中文语音放在安装程序输出目录的 `语音` 文件夹里。
+安装包用 [Inno Setup 6](https://jrsoftware.org/isdl.php) 编译对应的脚本。重制版编译前，把中文语音放在安装程序旁边的 `语音` 文件夹里。
 
 ## 许可
 
 `launcher` 和 `installer` 里的代码以 MIT 许可发布，见 `LICENSE`。
 
-语音包只供配合你自行取得的游戏使用。重制版的程序和资源归其作者，原作归 Key / Visual Arts。
+语音包只供配合你自行取得的游戏使用。重制版的程序和资源归 [慕容欣](https://github.com/MuRongxin/CLANNAD-remake)，原作归 Key / Visual Arts。
