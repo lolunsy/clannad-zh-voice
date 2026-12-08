@@ -5,7 +5,7 @@
 | | 重制版语音 | Steam 原版语音 |
 | --- | --- | --- |
 | 装到哪里 | 重制版目录，里面有 `clannad-remake.exe` | Steam 目录，里面有 `SiglusEngine_Steam.exe` |
-| 下载 | [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0) | 安装包没有放上 Release，见文末 |
+| 下载 | [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0) | [CLANNAD-zh-voice-steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0) |
 | 怎么选语言 | 游戏里：设置 → 角色语音 | 进游戏前，用「CLANNAD 中文语音」选择 |
 
 重制版本体：<https://github.com/MuRongxin/CLANNAD-remake>
@@ -35,7 +35,9 @@
 
 Steam「验证游戏文件完整性」会把语音恢复成日语。再安装一次即可接回中文，`koe.ja` 里的原声还在。
 
-这套安装包没有放进 Release。语音库是 191 个 `.ovk`，其中没做成中文的句子仍是游戏原声，公开上传会把这些原声一起发出去。脚本在 `installer/setup-steam.iss`，说明在 `installer/说明-原版.txt`。
+Release 里的 `CLANNAD-zh-voice-steam-setup.exe` 就是这个安装器，约 2.7 MB。它只负责安装和切换，里面没有语音。
+
+旁边的 `语音` 文件夹是 191 个 `.ovk`。没做成中文的句子仍是游戏原声，所以这个文件夹没有放进 Release。安装器单独运行时，会因为找不到旁边的 `语音` 文件夹而停下来。脚本在 `installer/setup-steam.iss`。
 
 ## 感谢重制版
 
