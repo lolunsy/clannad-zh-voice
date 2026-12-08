@@ -3,175 +3,454 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CLANNAD 中文语音试听</title>
+  <title>CLANNAD 中文语音 · 角色试听</title>
+  <meta name="description" content="CLANNAD 中文语音包的角色试听页：20 个角色各一句中文，点一下就能听。">
   <style>
     :root {
-      --bg: #1b1730;
-      --card: rgba(255, 248, 242, 0.08);
-      --card-on: rgba(255, 186, 140, 0.22);
-      --ink: #f7efe8;
-      --muted: #cbb8c4;
-      --line: rgba(255, 236, 220, 0.16);
-      --accent: #f0a37a;
+      --bg: #17132a;
+      --panel: #221c38;
+      --ink: #f6eee8;
+      --muted: #c9b9c6;
+      --line: rgba(255, 236, 220, 0.14);
+      --accent: #f2a57c;
+      --accent-ink: #2a1b16;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       color: var(--ink);
-      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(1200px 500px at 50% -10%, rgba(240, 163, 122, 0.28), transparent 60%),
-        linear-gradient(180deg, #2a2148 0%, var(--bg) 42%, #24182a 100%);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: linear-gradient(180deg, #241c3d 0%, var(--bg) 38%, #1d1626 100%);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ---------- 页头 ---------- */
     header {
       position: relative;
-      height: 320px;
+      min-height: 460px;
+      display: flex;
+      align-items: flex-end;
       overflow: hidden;
-      display: grid;
-      place-items: end start;
     }
-    header img {
+    header img.hero {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 40%;
+      object-position: 50% 32%;
     }
     header .veil {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(20, 12, 32, 0.15), rgba(27, 23, 48, 0.92));
+      background:
+        linear-gradient(180deg, rgba(18, 12, 30, 0.10) 0%, rgba(18, 12, 30, 0.35) 55%, rgba(23, 19, 42, 0.97) 100%),
+        linear-gradient(90deg, rgba(18, 12, 30, 0.55) 0%, rgba(18, 12, 30, 0) 62%);
     }
     header .copy {
       position: relative;
-      padding: 0 7vw 36px;
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 96px 0 44px;
     }
-    h1 { margin: 0 0 8px; font-size: 40px; font-weight: 600; letter-spacing: 0.04em; }
-    header p { margin: 0; color: var(--muted); font-size: 16px; }
-    main { width: min(1080px, calc(100% - 40px)); margin: -18px auto 64px; }
-    .lead {
-      margin: 0 0 22px;
-      color: var(--muted);
-      line-height: 1.7;
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      border: 1px solid rgba(242, 165, 124, 0.5);
+      border-radius: 999px;
+      padding: 5px 14px;
+      margin-bottom: 16px;
     }
-    .lead a { color: var(--accent); }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+    header p {
+      margin: 0 0 24px;
+      max-width: 44em;
+      color: #eadfe4;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.75;
+    }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .cta a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .cta a:hover { border-color: rgba(242, 165, 124, 0.8); background: rgba(255, 255, 255, 0.11); }
+    .cta a.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .cta a.primary:hover { transform: translateY(-1px); }
+
+    /* ---------- 正文 ---------- */
+    main { width: min(1120px, calc(100% - 40px)); margin: 0 auto 56px; }
+    .bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 20px;
+    }
+    .bar-top h2 { margin: 0; font-size: 22px; font-weight: 600; }
+    .bar-top p { margin: 0; color: var(--muted); font-size: 14px; }
+    .bar-top button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .bar-top button:hover { border-color: rgba(242, 165, 124, 0.8); }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 18px;
     }
-    button.person {
-      appearance: none;
-      text-align: left;
+    .card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
       border: 1px solid var(--line);
-      background: var(--card);
-      color: inherit;
-      border-radius: 16px;
-      padding: 16px 16px 14px;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--panel);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    button.person:hover { border-color: rgba(240, 163, 122, 0.7); }
-    button.person.playing {
-      background: var(--card-on);
-      border-color: var(--accent);
+    .card:hover { transform: translateY(-3px); border-color: rgba(242, 165, 124, 0.55); }
+    .card.playing { border-color: var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .card .shot {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: #2b2444;
+      overflow: hidden;
     }
-    button.person:disabled {
-      cursor: default;
-      opacity: 0.72;
+    .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .tag {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(23, 19, 42, 0.72);
+      color: #f3e6e0;
+      backdrop-filter: blur(4px);
     }
-    .name { display: block; font-size: 18px; margin-bottom: 8px; }
-    .hint { color: var(--muted); font-size: 13px; }
-    footer {
-      width: min(1080px, calc(100% - 40px));
-      margin: 0 auto 40px;
+    .card .body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px 16px;
+      min-width: 0;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .card .line {
+      margin: 0;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.6;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .card .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .play {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .play:hover { border-color: rgba(242, 165, 124, 0.85); }
+    .play .ico {
+      width: 0;
+      height: 0;
+      border-left: 9px solid currentColor;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+    }
+    .card.playing .play { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .card.playing .play .ico {
+      width: 9px;
+      height: 11px;
+      border: 0;
+      border-left: 3px solid currentColor;
+      border-right: 3px solid currentColor;
+    }
+    .dur { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .card.playing .dur { color: var(--ink); }
+    .card.off .play { opacity: 0.45; cursor: default; }
+    .card .progress {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .card .progress i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .notes {
+      margin-top: 40px;
+      padding: 22px 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .notes h2 { margin: 0 0 8px; color: var(--ink); font-size: 18px; }
+    .notes ul { margin: 0; padding-left: 1.2em; }
+    .notes a { color: var(--accent); }
+
+    .pv { margin-top: 40px; }
+    .pv h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+    .pv p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .pv video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #0f0b1a;
+    }
+
+    footer {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto 48px;
+      color: #9d8f9c;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 520px) {
+      header { min-height: 380px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .card h3 { font-size: 16px; }
+      .card .line { font-size: 13px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <img src="header.jpg" alt="">
+    <img class="hero" src="header.jpg" alt="古河渚在樱花树下">
     <div class="veil"></div>
     <div class="copy">
-      <h1>中文语音试听</h1>
-      <p>点一个角色，听这一句。再点一次，或点别人，会换掉正在播的声音。</p>
+      <span class="eyebrow">CLANNAD 中文语音</span>
+      <h1>把游戏的语音，换成中文</h1>
+      <p>38527 条中文语音，重制版和 Steam 原版都能装。下面是 20 个角色各一句的试听，点一下就能听。</p>
+      <div class="cta">
+        <a class="primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0">下载语音包</a>
+        <a href="#cast">角色试听</a>
+        <a href="#pv">看介绍视频</a>
+        <a href="https://github.com/lolunsy/clannad-zh-voice">仓库与说明</a>
+      </div>
     </div>
   </header>
+
   <main>
-    <p class="lead">
-      对应重制版「设置 → 角色语音」里的试听。重制版本体：
-      <a href="https://github.com/MuRongxin/CLANNAD-remake">MuRongxin/CLANNAD-remake</a>
-      · 安装包：
-      <a href="https://github.com/lolunsy/clannad-zh-voice/releases/tag/v1.0.0">CLANNAD-zh-voice.zip</a>
-    </p>
-    <div class="grid" id="cast"></div>
+    <div class="bar-top" id="cast">
+      <div>
+        <h2>角色试听</h2>
+        <p>和重制版「设置 → 角色语音」里的试听是同一批句子。</p>
+      </div>
+      <button type="button" id="playAll">依次播放全部</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <section class="notes">
+      <h2>关于这个试听页</h2>
+      <ul>
+        <li>每句都是包里实际使用的中文音频，不是另做的样本。</li>
+        <li>牡丹在包里保留日语原音，这里不提供试听。</li>
+        <li>另外 4002 条按制作时的决定留成日语，没有放进公开压缩包。</li>
+        <li>立绘与页头取自重制版自带的美术资源；原作归 Key / Visual Arts，重制版归慕容欣。</li>
+      </ul>
+    </section>
+
+    <section class="pv" id="pv">
+      <h2>介绍视频</h2>
+      <p>43 秒，九个角色各说一句，都是包里实际使用的中文语音。</p>
+      <video controls preload="none" poster="header.jpg" src="pv.mp4"></video>
+    </section>
   </main>
+
   <footer>
-    页头是为本语音包画的黄昏与花瓣，不是游戏原画。牡丹这一条按制作决定保留日语，这里不播放原声。
+    重制版本体：<a href="https://github.com/MuRongxin/CLANNAD-remake" style="color:inherit">MuRongxin/CLANNAD-remake</a>
   </footer>
+
   <script>
     const cast = [
-      ["古河渚", "voice-080.ogg"],
-      ["藤林杏", "voice-342600080.ogg"],
-      ["一之濑琴美", "voice-441500060.ogg"],
-      ["坂上智代", "voice-042501120.ogg"],
-      ["伊吹风子", "voice-042600840.ogg"],
-      ["宫泽有纪宁", "voice-541800020.ogg"],
-      ["藤林椋", "voice-451100840.ogg"],
-      ["春原阳平", "voice-041400320.ogg"],
-      ["相乐美佐枝", "voice-750004900.ogg"],
-      ["古河秋生", "voice-042504360.ogg"],
-      ["古河早苗", "voice-642703040.ogg"],
-      ["伊吹公子", "voice-730000920.ogg"],
-      ["春原芽衣", "voice-740032000.ogg"],
-      ["幸村俊夫", "voice-042201020.ogg"],
-      ["芳野祐介", "voice-710000040.ogg"],
-      ["柊胜平", "voice-760000080.ogg"],
-      ["冈崎直幸", "voice-042203380.ogg"],
-      ["牡丹", null],
-      ["其他角色", "voice-750017020.ogg"],
-      ["冈崎汐", "voice-680201020.ogg"]
+      { name: "古河渚", file: "voice-080.ogg", text: "「你喜欢这所学校吗？」", dur: 2.9 },
+      { name: "藤林杏", file: "voice-342600080.ogg", text: "「不过你昨天挺帅的嘛。」", dur: 3.0 },
+      { name: "一之濑琴美", file: "voice-441500060.ogg", text: "「边上的，更好吃。」", dur: 3.6 },
+      { name: "坂上智代", file: "voice-042501120.ogg", text: "「我听说你们老是迟到。」", dur: 2.3 },
+      { name: "伊吹风子", file: "voice-042600840.ogg", text: "「啊…怪人。」", dur: 2.1 },
+      { name: "宫泽有纪宁", file: "voice-541800020.ogg", text: "「欢迎光临～」", dur: 1.5 },
+      { name: "藤林椋", file: "voice-451100840.ogg", text: "「这次绝不会再松手了。」", dur: 2.8 },
+      { name: "春原阳平", file: "voice-041400320.ogg", text: "「可是，音量开的已经很小了。」", dur: 3.1 },
+      { name: "相乐美佐枝", file: "voice-750004900.ogg", text: "「咦，是女生宿舍的学生？」", dur: 1.9 },
+      { name: "古河秋生", file: "voice-042504360.ogg", text: "「还挺有一套的嘛…臭小子。」", dur: 2.6 },
+      { name: "古河早苗", file: "voice-642703040.ogg", text: "「很简单的。我来教你吧？」", dur: 2.9 },
+      { name: "伊吹公子", file: "voice-730000920.ogg", text: "「因为大家都十分优秀。」", dur: 1.9 },
+      { name: "春原芽衣", file: "voice-740032000.ogg", text: "「…这都是哥哥的功劳呢。」", dur: 2.5 },
+      { name: "幸村俊夫", file: "voice-042201020.ogg", text: "「…不来么。」", dur: 1.5 },
+      { name: "芳野祐介", file: "voice-710000040.ogg", text: "「我说过好几遍了…」", dur: 1.4 },
+      { name: "柊胜平", file: "voice-760000080.ogg", text: "「什，什么情况？！刚才发生什么了？！」", dur: 3.0 },
+      { name: "冈崎直幸", file: "voice-042203380.ogg", text: "「那得好好珍藏才行。」", dur: 1.9 },
+      { name: "牡丹", file: null, text: "「嚼啊嚼…嚼啊嚼…」", dur: 0, note: "保留日语原音" },
+      { name: "其他角色", file: "voice-750017020.ogg", text: "「那时我还是个小学生。」", dur: 3.0 },
+      { name: "冈崎汐", file: "voice-680201020.ogg", text: "「…想去旅行。」", dur: 2.4 }
     ];
-    const root = document.getElementById("cast");
+
+    const grid = document.getElementById("grid");
+    const playAllBtn = document.getElementById("playAll");
     const audio = new Audio();
+    audio.preload = "none";
     let current = null;
-    cast.forEach(([name, file]) => {
-      const button = document.createElement("button");
-      button.className = "person";
-      button.type = "button";
-      button.innerHTML = `<span class="name">${name}</span><span class="hint">${file ? "试听" : "这句保留日语"}</span>`;
-      if (!file) {
-        button.disabled = true;
-      } else {
-        button.addEventListener("click", () => {
-          if (current === button && !audio.paused) {
-            audio.pause();
-            button.classList.remove("playing");
-            button.querySelector(".hint").textContent = "试听";
-            return;
-          }
-          if (current) {
-            current.classList.remove("playing");
-            current.querySelector(".hint").textContent = "试听";
-          }
-          current = button;
-          audio.src = "preview/" + file;
-          audio.play();
-          button.classList.add("playing");
-          button.querySelector(".hint").textContent = "播放中";
-        });
+    let queue = null;
+
+    function setState(card, on) {
+      card.classList.toggle("playing", on);
+      card.querySelector(".play .label").textContent = on ? "播放中" : "试听";
+      if (!on) card.querySelector(".progress i").style.width = "0";
+    }
+
+    function setQueueLabel(on) {
+      playAllBtn.textContent = on ? "停止" : "依次播放全部";
+    }
+
+    function play(card, auto) {
+      if (current === card && !audio.paused) {
+        audio.pause();
+        setState(card, false);
+        queue = null;
+        setQueueLabel(false);
+        return;
       }
-      root.appendChild(button);
+      if (current) setState(current, false);
+      current = card;
+      audio.src = "preview/" + card.dataset.file;
+      audio.play().catch(() => { setState(card, false); });
+      setState(card, true);
+      if (!auto) {
+        queue = null;
+        setQueueLabel(false);
+      }
+    }
+
+    cast.forEach((p, i) => {
+      const card = document.createElement("article");
+      card.className = "card" + (p.file ? "" : " off");
+      if (p.file) card.dataset.file = p.file;
+      const idx = String(i).padStart(2, "0");
+      card.innerHTML =
+        '<div class="shot">' +
+          '<img src="art/' + idx + '.jpg" alt="' + p.name + '" loading="lazy" width="400" height="500">' +
+          (p.note ? '<span class="tag">' + p.note + '</span>' : '') +
+        '</div>' +
+        '<div class="body">' +
+          '<h3>' + p.name + '</h3>' +
+          '<p class="line">' + p.text + '</p>' +
+          '<div class="row">' +
+            (p.file
+              ? '<button type="button" class="play" aria-label="试听 ' + p.name + '">' +
+                  '<span class="ico"></span><span class="label">试听</span></button>' +
+                '<span class="dur">' + p.dur.toFixed(1) + ' 秒</span>'
+              : '<span class="play" aria-hidden="true"><span class="label">不提供试听</span></span>') +
+          '</div>' +
+        '</div>' +
+        '<div class="progress"><i></i></div>';
+      if (p.file) {
+        card.querySelector(".play").addEventListener("click", () => play(card, false));
+      }
+      grid.appendChild(card);
     });
+
+    audio.addEventListener("timeupdate", () => {
+      if (!current || !audio.duration) return;
+      current.querySelector(".progress i").style.width =
+        Math.min(100, (audio.currentTime / audio.duration) * 100) + "%";
+    });
+
     audio.addEventListener("ended", () => {
       if (!current) return;
-      current.classList.remove("playing");
-      current.querySelector(".hint").textContent = "试听";
+      setState(current, false);
+      current = null;
+      if (queue && queue.length) {
+        play(queue.shift(), true);
+      } else {
+        queue = null;
+        setQueueLabel(false);
+      }
+    });
+
+    playAllBtn.addEventListener("click", () => {
+      if (queue) {
+        queue = null;
+        audio.pause();
+        if (current) setState(current, false);
+        current = null;
+        setQueueLabel(false);
+        return;
+      }
+      const cards = [...grid.querySelectorAll(".card:not(.off)")];
+      if (!cards.length) return;
+      if (current) setState(current, false);
+      current = null;
+      queue = cards.slice(1);
+      setQueueLabel(true);
+      play(cards[0], true);
     });
   </script>
 </body>

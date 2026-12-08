@@ -3,6 +3,7 @@
 这个项目有两条线，各装各的游戏，互不代替。
 
 试听每个角色的一句中文：[试听页](https://lolunsy.github.io/clannad-zh-voice/)。
+43 秒介绍视频：[pv.mp4](https://lolunsy.github.io/clannad-zh-voice/pv.mp4)。
 
 | | 重制版语音 | Steam 原版语音 |
 | --- | --- | --- |
