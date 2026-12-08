@@ -14,16 +14,27 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-FFMPEG = os.environ.get(
-    "FFMPEG",
-    r"C:\Users\小智\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1-full_build\bin\ffmpeg.exe",
-)
+FFMPEG_DEFAULT = r"C:\Users\小智\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1-full_build\bin\ffmpeg.exe"
+
+
+def find_ffmpeg() -> str:
+    chosen = os.environ.get("FFMPEG")
+    if chosen and Path(chosen).is_file():
+        return chosen
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    beside = Path(__file__).with_name("ffmpeg.exe")
+    if beside.is_file():
+        return str(beside)
+    return FFMPEG_DEFAULT
 
 
 def ogg_info(data: bytes) -> tuple[int, int, int]:
@@ -74,7 +85,7 @@ def resample(src: Path, dest: Path) -> None:
     temporary = dest.with_suffix(".part.ogg")
     subprocess.run(
         [
-            FFMPEG, "-y", "-nostdin", "-v", "error", "-i", str(src),
+            find_ffmpeg(), "-y", "-nostdin", "-v", "error", "-i", str(src),
             "-ac", "1", "-ar", "48000", "-c:a", "libvorbis", "-q:a", "4",
             str(temporary),
         ],
@@ -167,8 +178,9 @@ def main() -> int:
     parser.add_argument("--only", default="")
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
-    if not Path(FFMPEG).is_file():
-        print("ffmpeg missing", FFMPEG, file=sys.stderr)
+    ffmpeg = find_ffmpeg()
+    if not Path(ffmpeg).is_file():
+        print("ffmpeg missing", ffmpeg, file=sys.stderr)
         return 1
     args.out.mkdir(parents=True, exist_ok=True)
     args.cache.mkdir(parents=True, exist_ok=True)

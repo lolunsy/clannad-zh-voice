@@ -30,10 +30,12 @@ CloseApplicationsFilter=SiglusEngine_Steam.exe,CLANNAD 中文语音.exe
 Name: "default"; MessagesFile: "compiler:Default.isl,F:\clannd\tools\zh-mod\zh-ui.isl"
 
 [Messages]
-WelcomeLabel2=安装程序会把旁边「语音」文件夹装进游戏，并把 koe 改名为 koe.ja。原声不会删除。%n%n请把整个文件夹一起拷贝。只换安装程序时，语音文件夹不用动。
+WelcomeLabel2=原版和重制版共用旁边的「语音」文件夹。%n%n安装时用你电脑上的 koe 生成中文语音库，不会把日语原声发出去，也不会删除它。这一步需要一段时间。
 
 [Files]
-Source: "{src}\语音\*.ovk"; DestDir: "{app}\koe.zh"; Flags: external ignoreversion
+Source: "pack_ovk.py"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
+Source: "vendor\ffmpeg.exe"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
+Source: "vendor\python\*"; DestDir: "{app}\zh-voice\python"; Flags: recursesubdirs ignoreversion
 Source: "{#Launcher}"; DestDir: "{app}"; DestName: "CLANNAD 中文语音.exe"; Flags: ignoreversion
 Source: "说明-原版.txt"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
 
@@ -41,18 +43,47 @@ Source: "说明-原版.txt"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
 Name: "{autodesktop}\CLANNAD 中文语音"; Filename: "{app}\CLANNAD 中文语音.exe"
 
 [Run]
-Filename: "{app}\CLANNAD 中文语音.exe"; Parameters: "--apply-steam ""{app}"""; Flags: runhidden waituntilterminated
-Filename: "{app}\zh-voice\install-note.txt"; Description: "查看这次安装说明"; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\zh-voice\install-note.txt"; Description: "查看这次安装说明"; Flags: postinstall shellexec skipifsilent unchecked skipifdoesntexist
 
 [UninstallRun]
 Filename: "{app}\CLANNAD 中文语音.exe"; Parameters: "--restore-steam ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "restore-steam"
 
 [Code]
 function InitializeSetup: Boolean;
+var
+  Found: TFindRec;
 begin
-  Result := DirExists(ExpandConstant('{src}\语音'));
-  if not Result then
-    MsgBox('请把「语音」文件夹和这个安装程序放在同一个目录里再运行。不要只拷贝安装程序。', mbError, MB_OK);
+  Result := FindFirst(ExpandConstant('{src}\语音\voice-*.ogg'), Found);
+  if Result then
+    FindClose(Found)
+  else
+    MsgBox('请把这个安装程序和重制版放在同一份「语音」文件夹旁边。不要只拷贝安装程序。', mbError, MB_OK);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Code: Integer;
+  AppDir, Koe, Voices, Py, Args: String;
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  AppDir := ExpandConstant('{app}');
+  if DirExists(AppDir + '\koe.ja') then
+    Koe := AppDir + '\koe.ja'
+  else
+    Koe := AppDir + '\koe';
+  Voices := ExpandConstant('{src}\语音');
+  Py := AppDir + '\zh-voice\python\python.exe';
+  Args :=
+    '"' + AppDir + '\zh-voice\pack_ovk.py" --koe "' + Koe + '" --voices "' + Voices +
+    '" --out "' + AppDir + '\koe.zh" --cache "' + AppDir + '\zh-voice\ogg48" --workers 4';
+  if (not Exec(Py, Args, AppDir + '\zh-voice', SW_SHOWNORMAL, ewWaitUntilTerminated, Code)) or (Code <> 0) then
+  begin
+    MsgBox('没能从共用语音包生成原版语音库，游戏目录没有改。', mbError, MB_OK);
+    Exit;
+  end;
+  if (not Exec(AppDir + '\CLANNAD 中文语音.exe', '--apply-steam "' + AppDir + '"', '', SW_HIDE, ewWaitUntilTerminated, Code)) or (Code <> 0) then
+    MsgBox('语音库已生成，但没有接上 koe。请关闭游戏后重新运行安装程序。', mbError, MB_OK);
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
