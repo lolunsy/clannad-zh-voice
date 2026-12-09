@@ -3,7 +3,6 @@
 这个项目有两条线，各装各的游戏，互不代替。
 
 试听每个角色的一句中文：[试听页](https://lolunsy.github.io/clannad-zh-voice/)。
-43 秒介绍视频：[pv.mp4](https://lolunsy.github.io/clannad-zh-voice/pv.mp4)。
 
 ## 先选你玩的是哪一版
 
@@ -85,6 +84,6 @@ Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一
 
 **语音是 AI 合成的**（IndexTTS2，音色参考取自游戏自带的日语原声），不是原版声优录制的中文配音。
 本项目非官方，与 Key / Visual Arts、慕容欣均无关联。仓库不包含游戏本体，需自备正版。
-试听页与介绍视频用到的立绘、背景、BGM 取自游戏自带资源，版权归各自权利人。
+试听页使用的立绘和背景来自重制版资源，相关权利由各权利人保有。
 
 完整说明见 [DISCLAIMER.md](DISCLAIMER.md)。
