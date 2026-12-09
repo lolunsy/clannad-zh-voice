@@ -11,7 +11,7 @@
 [Setup]
 AppId={{B8D42F3C-7A5E-4D2B-8C31-535445414D31}
 AppName=CLANNAD 中文语音（Steam 原版）
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=本地语音包
 DefaultDirName={autopf}\Steam\steamapps\common\CLANNAD
 DisableProgramGroupPage=yes
@@ -35,14 +35,16 @@ SetupMutex=CLANNADZhVoiceSteamSetup
 Name: "default"; MessagesFile: "compiler:Default.isl,zh-ui.isl"
 
 [Messages]
-WelcomeLabel2=原版和重制版共用旁边的「语音」文件夹。%n%n安装时用你电脑上的 koe 生成中文语音库，不会把日语原声发出去，也不会删除它。这一步需要一段时间。
+WelcomeLabel2=原版和重制版共用旁边的「语音」文件夹。%n%n安装器调用你电脑上的 FFmpeg，从本机的 koe 生成中文语音库。首次安装请先准备支持 libvorbis 的 FFmpeg。
 
 [Files]
 Source: "pack_ovk.py"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
-Source: "{#Vendor}\ffmpeg.exe"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
 Source: "{#Vendor}\python\*"; DestDir: "{app}\zh-voice\python"; Flags: recursesubdirs ignoreversion
 Source: "{#Launcher}"; DestDir: "{app}"; DestName: "CLANNAD 中文语音.exe"; Flags: ignoreversion
 Source: "说明-原版.txt"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}\zh-voice\licenses"; DestName: "MIT-lolunsy.txt"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}\zh-voice\licenses"; Flags: ignoreversion
+Source: "licenses\*.txt"; DestDir: "{app}\zh-voice\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{autodesktop}\CLANNAD 中文语音"; Filename: "{app}\CLANNAD 中文语音.exe"
@@ -53,6 +55,7 @@ Filename: "{app}\zh-voice\install-note.txt"; Description: "查看这次安装说
 [Code]
 var
   VoiceInstallFailed: Boolean;
+  FfmpegPath: String;
 
 function GetCustomSetupExitCode: Integer;
 begin
@@ -68,6 +71,19 @@ begin
     FindClose(Found)
   else
     MsgBox('请把这个安装程序和重制版放在同一份「语音」文件夹旁边。不要只拷贝安装程序。', mbError, MB_OK);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  FfmpegPath := RemoveQuotes(Trim(GetEnv('FFMPEG')));
+  if not FileExists(FfmpegPath) then FfmpegPath := ExpandConstant('{src}\ffmpeg.exe');
+  if not FileExists(FfmpegPath) then FfmpegPath := FileSearch('ffmpeg.exe', GetEnv('PATH'));
+  if not FileExists(FfmpegPath) then FfmpegPath := ExpandConstant('{app}\zh-voice\ffmpeg.exe');
+  Result := '';
+  if FileExists(FfmpegPath) then
+    FfmpegPath := ExpandFileName(FfmpegPath)
+  else
+    Result := '请先安装支持 libvorbis 的 FFmpeg，将 ffmpeg.exe 放到安装器同目录，或加入 PATH，然后重试。下载指引：https://ffmpeg.org/download.html';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -86,7 +102,7 @@ begin
   Py := AppDir + '\zh-voice\python\python.exe';
   Args :=
     '"' + AppDir + '\zh-voice\pack_ovk.py" --koe "' + Koe + '" --voices "' + Voices +
-    '" --out "' + AppDir + '\zh-voice\koe.pending" --cache "' + AppDir + '\zh-voice\ogg48" --pending --workers 4';
+    '" --out "' + AppDir + '\zh-voice\koe.pending" --cache "' + AppDir + '\zh-voice\ogg48" --ffmpeg "' + FfmpegPath + '" --pending --workers 4';
   if (not Exec(Py, Args, AppDir + '\zh-voice', SW_SHOWNORMAL, ewWaitUntilTerminated, Code)) or (Code <> 0) then
   begin
     VoiceInstallFailed := True;

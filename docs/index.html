@@ -328,7 +328,7 @@
     <div class="copy">
       <span class="eyebrow">CLANNAD 中文语音</span>
       <h1>把游戏的语音，换成中文</h1>
-      <p>38527 条中文语音，重制版和 Steam 原版都能装。下面是 20 个角色各一句的试听，点一下就能听。</p>
+      <p>38,525 条中文语音，适用于外接版重制版与 Steam 原版。下方可以试听各角色的配音。</p>
       <div class="cta">
         <a class="primary" href="#pick">选哪一版 / 下载</a>
         <a href="#cast">角色试听</a>
@@ -344,12 +344,12 @@
       <div class="pick-grid">
         <article class="pick-card">
           <h3>重制版</h3>
-          <p class="hint">游戏目录里有 <code>clannad-remake.exe</code>。游戏里可以直接切换汉语和日语。</p>
-          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip">
-            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">677 MB · 语音包</span>
+          <p class="hint">游戏目录里有 <code>clannad-remake.exe</code>。可在启动器选语音，匹配补丁可启用游戏内切换。</p>
+          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-pack.zip">
+            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">653 MiB · 语音包</span>
           </a>
-          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake-setup.exe">
-            <span class="name">CLANNAD-zh-voice-remake-setup.exe</span><span class="size">2.7 MB · 安装程序</span>
+          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe">
+            <span class="name">CLANNAD-zh-voice-remake-setup.exe</span><span class="size">安装程序</span>
           </a>
           <ol>
             <li>解压语音包，得到 <code>CLANNAD中文语音</code> 文件夹</li>
@@ -360,13 +360,14 @@
         <article class="pick-card">
           <h3>Steam 原版</h3>
           <p class="hint">游戏目录里有 <code>SiglusEngine_Steam.exe</code>。进游戏前用桌面的「CLANNAD 中文语音」选语言。</p>
-          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip">
-            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">677 MB · 语音包</span>
+          <a class="dl primary" href="https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-pack.zip">
+            <span class="name">CLANNAD-zh-voice-pack.zip</span><span class="size">653 MiB · 语音包</span>
           </a>
-          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-steam-setup.exe">
-            <span class="name">CLANNAD-zh-voice-steam-setup.exe</span><span class="size">237 MB · 安装程序</span>
+          <a class="dl" href="https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe">
+            <span class="name">CLANNAD-zh-voice-steam-setup.exe</span><span class="size">安装程序</span>
           </a>
           <ol>
+            <li>首次安装先准备支持 <code>libvorbis</code> 的 <a href="https://ffmpeg.org/download.html">FFmpeg</a></li>
             <li>解压语音包，得到 <code>CLANNAD中文语音</code> 文件夹</li>
             <li>把安装程序放进这个文件夹，运行</li>
             <li>路径选 Steam 的游戏目录，生成语音库需要一段时间</li>
@@ -374,8 +375,8 @@
         </article>
       </div>
       <p class="foot">
-        只想装重制版、想一次下完：<a href="https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake.zip">CLANNAD-zh-voice-remake.zip</a>（681 MB），语音和安装程序已经放在一起，解压就能装。<br>
-        安装程序会检查旁边的「语音」文件夹，缺了会提示，不会装错。以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。<br>
+        重制版也可下载 <a href="https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake.zip">语音与安装器一键合集</a>（约 656 MiB）。<br>
+        升级请使用当前发布页的安装器及语音包。<br>
         语音包不含游戏本体，需要你自己有正版。重制版本体：<a href="https://github.com/MuRongxin/CLANNAD-remake">MuRongxin/CLANNAD-remake</a>，要用资源包约 2.86 GB 的外接版。
       </p>
     </section>
@@ -395,9 +396,9 @@
       <ul>
         <li>每句都是包里实际使用的中文音频，不是另做的样本。</li>
         <li>牡丹在包里保留日语原音，这里不提供试听。</li>
-        <li>另外 4002 条按制作时的决定留成日语，没有放进公开压缩包。</li>
-        <li>立绘与页头取自重制版自带的美术资源；原作归 Key / Visual Arts，重制版归慕容欣。</li>
-        <li>语音由 AI 语音合成模型生成，不是原版声优录制的中文配音。本项目非官方。</li>
+        <li>缺少中文覆盖的台词使用游戏自带的日语。</li>
+        <li>立绘与页头来自重制版资源，相关权利依各权利人的授权处理。</li>
+        <li>中文配音由 lolunsy 制作，主要使用 IndexTTS 2.5 合成。语音包及试听内容供个人非商业使用。</li>
       </ul>
       <p class="more">完整说明见仓库里的 <a href="https://github.com/lolunsy/clannad-zh-voice/blob/main/DISCLAIMER.md">DISCLAIMER.md</a>。</p>
     </section>

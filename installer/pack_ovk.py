@@ -24,14 +24,18 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+
 def find_ffmpeg() -> str:
     chosen = os.environ.get("FFMPEG")
     if chosen and Path(chosen).is_file():
         return chosen
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
     beside = Path(__file__).with_name("ffmpeg.exe")
     if beside.is_file():
         return str(beside)
-    return shutil.which("ffmpeg") or "ffmpeg"
+    return "ffmpeg"
 
 
 def ogg_info(data: bytes) -> tuple[int, int, int]:
@@ -77,10 +81,10 @@ def voice_names(bank: str, number: int) -> list[str]:
     return names
 
 
-def resample(data: bytes) -> bytes:
+def resample(data: bytes, ffmpeg: str | None = None) -> bytes:
     return subprocess.run(
         [
-            find_ffmpeg(), "-nostdin", "-v", "error", "-f", "ogg", "-i", "pipe:0",
+            ffmpeg or find_ffmpeg(), "-nostdin", "-v", "error", "-f", "ogg", "-i", "pipe:0",
             "-ac", "1", "-ar", "48000", "-c:a", "libvorbis", "-q:a", "4", "-f", "ogg", "pipe:1",
         ],
         input=data,
@@ -89,7 +93,7 @@ def resample(data: bytes) -> bytes:
     ).stdout
 
 
-def load_replacement(src: Path, cache: Path) -> bytes:
+def load_replacement(src: Path, cache: Path, ffmpeg: str | None = None) -> bytes:
     data = src.read_bytes()
     channels, rate, _samples = ogg_info(data)
     if channels == 1 and rate == 48000:
@@ -104,7 +108,7 @@ def load_replacement(src: Path, cache: Path) -> bytes:
                 return payload
     except (FileNotFoundError, ValueError):
         pass
-    converted = resample(data)
+    converted = resample(data, ffmpeg)
     if ogg_info(converted)[:2] != (1, 48000):
         raise ValueError(f"unexpected conversion format for {src.name}")
     cache.mkdir(parents=True, exist_ok=True)
@@ -119,7 +123,7 @@ def load_replacement(src: Path, cache: Path) -> bytes:
     return converted
 
 
-def build_one(src: Path, voices: Path, cache: Path, dest_dir: Path) -> str:
+def build_one(src: Path, voices: Path, cache: Path, dest_dir: Path, ffmpeg: str | None = None) -> str:
     bank = src.stem[1:] if src.stem.lower().startswith("z") else src.stem
     original = src.read_bytes()
     rows = read_table(original)
@@ -139,7 +143,7 @@ def build_one(src: Path, voices: Path, cache: Path, dest_dir: Path) -> str:
             payloads.append(plain)
             kept += 1
             continue
-        payloads.append(load_replacement(chosen, cache))
+        payloads.append(load_replacement(chosen, cache, ffmpeg))
         replaced += 1
     end = 4 + len(rows) * 16
     cursor = end
@@ -186,15 +190,22 @@ def main() -> int:
     parser.add_argument("--voices", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--ffmpeg", type=Path, help="path to a locally installed FFmpeg executable")
     parser.add_argument("--only", default="")
     parser.add_argument("--pending", action="store_true", help="replace a disposable installer staging bank")
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
     if args.pending and (args.only or args.out.name != "koe.pending"):
         parser.error("--pending requires a complete build to a directory named koe.pending")
-    ffmpeg = find_ffmpeg()
+    ffmpeg = str(args.ffmpeg.resolve()) if args.ffmpeg else find_ffmpeg()
     if not Path(ffmpeg).is_file():
         print("ffmpeg missing", ffmpeg, file=sys.stderr)
+        return 1
+    encoders = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True)
+    if encoders.returncode != 0 or not any(
+        line.split()[1:2] == [b"libvorbis"] for line in encoders.stdout.splitlines()
+    ):
+        print("ffmpeg must support the libvorbis encoder", file=sys.stderr)
         return 1
     sources = sorted(args.koe.glob("*.ovk"))
     if args.only:
@@ -210,7 +221,7 @@ def main() -> int:
         staging.mkdir()
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [
-                pool.submit(build_one, path, args.voices, args.cache, staging) for path in sources
+                pool.submit(build_one, path, args.voices, args.cache, staging, ffmpeg) for path in sources
             ]
             for done, future in enumerate(as_completed(futures), 1):
                 print(f"[{done}/{len(sources)}] {future.result()}", flush=True)

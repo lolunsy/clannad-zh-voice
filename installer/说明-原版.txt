@@ -1,7 +1,10 @@
 CLANNAD 中文语音 · Steam 原版
 
-和重制版共用同一份「语音」文件夹。安装程序读取你电脑上的 koe，生成中文语音库。
-安装前会把 koe 改名为 koe.ja。这是日语原声备份，不会删除。
+和重制版共用同一份「语音」文件夹。首次安装请准备支持 libvorbis 的 FFmpeg。
+可将 ffmpeg.exe 放到安装器同目录，或把 FFmpeg 的 bin 目录加入 PATH。
+FFmpeg 下载页 https://ffmpeg.org/download.html
+
+安装程序读取本机 koe，用本机 FFmpeg 生成中文语音库。验证通过后，安装器会把原版语音保存为 koe.ja，再切换到中文语音库。
 中文语音放在 koe.zh。游戏读到的 koe 只是一个目录联接，指向其中一份。
 
 用「CLANNAD 中文语音」选择汉语或日语，再开始游戏。
@@ -10,4 +13,4 @@ CLANNAD 中文语音 · Steam 原版
 Steam「验证游戏文件完整性」会把语音恢复成日语。
 验证之后再运行一次本安装包即可接回中文，koe.ja 里的原声还在。
 
-卸载会去掉联接，把 koe.ja 改回 koe，并删除 koe.zh。
+卸载会取消联接，把 koe.ja 恢复为 koe。生成的 koe.zh 与转码缓存可能留在游戏目录。

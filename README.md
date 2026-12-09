@@ -9,8 +9,8 @@
 | | 重制版 | Steam 原版 |
 | --- | --- | --- |
 | 游戏目录里有什么 | `clannad-remake.exe` | `SiglusEngine_Steam.exe` |
-| 语音包（两条线都要下） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip) 653 MiB | 同一份 |
-| 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) 2.7 MiB | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) 237 MiB |
+| 语音包（两条线共用） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-pack.zip) 653 MiB | 同一份 |
+| 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) |
 | 怎么选语言 | 进游戏前用「CLANNAD 中文语音」选择。另装匹配的切换程序后，也可在游戏内切换 | 进游戏前，用「CLANNAD 中文语音」选择 |
 
 **重制版一键安装**可以用 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake.zip)（656 MiB）。解压后运行自带的安装器。
@@ -29,7 +29,7 @@
 3. 运行它，路径选择重制版目录。
 4. 从原来的游戏图标进入。桌面会多一个「CLANNAD 中文语音」。
 
-旧版 MOD 升级时，请解压到新文件夹再运行当前安装程序。若旧 MOD 在游戏目录的 `assets/audio` 中留下 `voice-450203360.ogg`，请把它移到该目录之外，让这一句恢复为游戏自带的日语。
+旧版 MOD 升级时，请把修订版语音包解压到新文件夹再运行当前安装程序。若游戏目录的 `assets/audio` 中仍有旧 MOD 留下的 `voice-342603780.ogg` 或 `voice-450203360.ogg`，请把对应文件移出该目录，让这两句使用游戏自带的日语。
 
 游戏要用作者的外接版：`standard.pak` 大约 2.86 GB。大约 4.36 GB 的全量版不能用这个包。
 
@@ -41,15 +41,15 @@
 
 需要自行构建热切换程序时，可在重制版 v2.1.1 源码提交 `491f0c7a` 上应用源码补丁，按上游说明构建 Windows 外接版，再把生成的程序改名为 `clannad-remake.patched.exe` 放入语音包旁的「程序」目录。 [热切换源码补丁及安装器发布页](https://github.com/lolunsy/clannad-zh-voice/releases/latest)
 
-v7.5 语音包包含 38,526 条中文语音，另有 4,003 条沿用游戏自带的日语。
+v7.5 公开修订版包含 38,525 条中文语音，其余条目使用游戏自带的日语。
 
 ## Steam 原版语音
 
 给 Steam 里的《CLANNAD》用。和重制版共用同一份语音包。路径不要选成重制版目录。
 
-1. 解压语音包，得到 `CLANNAD中文语音` 文件夹。
-2. 把 `CLANNAD-zh-voice-steam-setup.exe` 放进这个文件夹。
-3. 运行它，路径选择 Steam 的游戏目录。
+1. 首次安装前准备支持 `libvorbis` 的 FFmpeg。把 `ffmpeg.exe` 放到安装器同目录，或将其 `bin` 目录加入 `PATH`。也可以通过环境变量 `FFMPEG` 指定完整文件路径。 [FFmpeg 下载页](https://ffmpeg.org/download.html)
+2. 解压语音包，得到 `CLANNAD中文语音` 文件夹，并把 `CLANNAD-zh-voice-steam-setup.exe` 放进去。
+3. 运行安装器，路径选择 Steam 的游戏目录。
 
 安装程序读取你电脑上的 `koe`，把中文语音生成成原版能读的语音库。日语原声留在你自己的游戏里，不会删掉，也不会放进这个下载。生成需要一段时间。
 
@@ -78,11 +78,11 @@ Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一
 
 ## 许可与版权
 
-`launcher` 和 `installer` 的代码以 MIT 许可发布，见 `LICENSE`。
+项目制作与维护为 **lolunsy**。`launcher` 和 `installer` 中的原创代码按 MIT 许可发布。第三方组件依各自许可。 [MIT 许可](LICENSE) · [第三方组件许可](THIRD_PARTY_NOTICES.md)
 
 重制版程序和资源归慕容欣，原作归 Key / Visual Arts。
 
-**语音是 AI 合成的**（IndexTTS2，音色参考取自游戏自带的日语原声），不是原版声优录制的中文配音。
+**中文语音是由 lolunsy 制作的 AI 合成配音。** 主要使用 IndexTTS 2.5，音色参考游戏日语原声。语音包及试听内容供个人非商业游玩与试听。 [版权与使用声明](DISCLAIMER.md)
 本项目非官方，与 Key / Visual Arts、慕容欣均无关联。仓库不包含游戏本体，需自备正版。
 试听页使用的立绘和背景来自重制版资源，相关权利由各权利人保有。
 

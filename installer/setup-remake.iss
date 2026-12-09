@@ -8,7 +8,7 @@
 [Setup]
 AppId={{A7C31E2B-6F4D-4C1A-9B20-4C4C414E4441}
 AppName=CLANNAD 中文语音（重制版）
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=本地语音包
 DefaultDirName={autopf}\CLANNAD-remake
 DisableProgramGroupPage=yes
@@ -41,6 +41,9 @@ Source: "{src}\语音\version.json"; DestDir: "{app}\assets\audio"; Flags: exter
 Source: "{src}\程序\clannad-remake.patched.exe"; DestDir: "{app}\zh-voice"; Flags: external ignoreversion skipifsourcedoesntexist
 Source: "{#Launcher}"; DestDir: "{app}"; DestName: "CLANNAD 中文语音.exe"; Flags: ignoreversion
 Source: "说明-重制版.txt"; DestDir: "{app}\zh-voice"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}\zh-voice\licenses"; DestName: "MIT-lolunsy.txt"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}\zh-voice\licenses"; Flags: ignoreversion
+Source: "licenses\*.txt"; DestDir: "{app}\zh-voice\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{autodesktop}\CLANNAD 中文语音"; Filename: "{app}\CLANNAD 中文语音.exe"
