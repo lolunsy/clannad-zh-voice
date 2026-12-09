@@ -205,7 +205,16 @@ fn is_junction(path: &Path) -> bool {
 
 /// Point `koe` at the Chinese bank or the Japanese backup.
 /// A real `koe` directory is never removed; the installer renames that first.
+fn path_present(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok()
+}
+
 fn select_koe(root: &Path, chinese: bool) -> Result<(), String> {
+    archive_names(&root.join(if chinese { "koe.zh" } else { "koe.ja" }))?;
+    switch_koe(root, chinese, false)
+}
+
+fn switch_koe(root: &Path, chinese: bool, first_install: bool) -> Result<(), String> {
     let koe = root.join("koe");
     let japanese = root.join("koe.ja");
     let target_name = if chinese { "koe.zh" } else { "koe.ja" };
@@ -213,22 +222,48 @@ fn select_koe(root: &Path, chinese: bool) -> Result<(), String> {
     if !target.is_dir() {
         return Err(format!("没有找到 {target_name}。请先运行原版语音安装包。"));
     }
-    if !japanese.is_dir() {
-        return Err("没有找到日语备份 koe.ja。安装没有完成，原版语音还在。".into());
+    let has_original = koe.is_dir() && !is_junction(&koe);
+    let new_backup = first_install && has_original && !path_present(&japanese);
+    if !new_backup && (!japanese.is_dir() || is_junction(&japanese)) {
+        return Err("没有找到可用的日语备份 koe.ja。".into());
     }
-    if koe.exists() && !is_junction(&koe) {
-        return Err("koe 仍是普通文件夹。请先关闭游戏，再运行一次原版语音安装包。".into());
+    if path_present(&koe) && !is_junction(&koe) && !new_backup {
+        return Err("koe 是普通文件或目录。为保留原版数据，未切换语音。".into());
     }
-    if koe.exists() {
-        std::fs::remove_dir(&koe).map_err(|error| format!("无法切换语音目录：{error}"))?;
+    let pid = std::process::id();
+    let next_name = format!("koe.link-next-{pid}");
+    let next = root.join(&next_name);
+    let previous_link = root.join(format!("koe.link-previous-{pid}"));
+    if path_present(&next) || path_present(&previous_link) {
+        return Err("发现尚未处理的语音联接。当前语音保持原状。".into());
     }
     let status = std::process::Command::new("cmd")
-        .args(["/c", "mklink", "/J", "koe", target_name])
+        .args(["/d", "/c", "mklink", "/J", &next_name, target_name])
         .current_dir(root)
         .status()
         .map_err(|error| format!("无法创建语音目录联接：{error}"))?;
     if !status.success() {
         return Err("创建 koe 目录联接失败。请关闭游戏后重试，必要时用管理员身份运行。".into());
+    }
+    let previous = if new_backup { &japanese } else { &previous_link };
+    let had_active = path_present(&koe);
+    if had_active {
+        if let Err(error) = std::fs::rename(&koe, previous) {
+            let _ = std::fs::remove_dir(&next);
+            return Err(format!("无法暂存正在使用的语音目录：{error}"));
+        }
+    }
+    if let Err(error) = std::fs::rename(&next, &koe) {
+        let _ = std::fs::remove_dir(&next);
+        if had_active {
+            if let Err(rollback) = std::fs::rename(previous, &koe) {
+                return Err(format!("切换失败：{error}。原语音保存在 {}，自动恢复失败：{rollback}", previous.display()));
+            }
+        }
+        return Err(format!("无法启用新语音联接：{error}"));
+    }
+    if !new_backup && had_active {
+        let _ = std::fs::remove_dir(previous);
     }
     Ok(())
 }
@@ -784,6 +819,19 @@ fn write_note(dir: &Path, text: &str) {
     let _ = std::fs::write(folder.join("install-note.txt"), text);
 }
 
+fn copy_executable(source: &Path, destination: &Path) -> std::io::Result<()> {
+    let stage = destination.with_extension(format!("tmp-{}", std::process::id()));
+    let mut input = std::fs::File::open(source)?;
+    let mut output = std::fs::OpenOptions::new().write(true).create_new(true).open(&stage)?;
+    let result = std::io::copy(&mut input, &mut output).and_then(|_| output.sync_all());
+    drop(output);
+    let result = result.and_then(|_| std::fs::rename(&stage, destination));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&stage);
+    }
+    result
+}
+
 /// Swap in the voice-switch executable only when this pak is the one it was built for.
 /// A different pak still keeps the loose voice files; the installer does not abort.
 fn apply_remake(dir: &Path) -> i32 {
@@ -812,19 +860,26 @@ fn apply_remake(dir: &Path) -> i32 {
         );
         return 0;
     }
-    if !backup.exists() {
-        if let Err(error) = std::fs::copy(&live, &backup) {
+    if path_present(&backup) && !same_file(&live, &backup) {
+        write_note(dir, "当前游戏程序与已有备份不同。保留两个文件，只安装中文语音。\n");
+        return 1;
+    }
+    if !path_present(&backup) {
+        if let Err(error) = copy_executable(&live, &backup) {
             write_note(dir, &format!("备份官方程序失败，没有替换：{error}\n"));
-            return 0;
+            return 1;
         }
     }
-    match std::fs::copy(&patched, &live) {
-        Ok(_) => write_note(
+    match copy_executable(&patched, &live) {
+        Ok(()) => write_note(
             dir,
             "已启用游戏内语音切换。原来的程序在 clannad-remake.exe.official。\n\
              仍从原来的 CLANNAD 图标启动。设置 → 音频 → 角色语音。\n",
         ),
-        Err(error) => write_note(dir, &format!("替换程序失败，语音文件仍可用：{error}\n")),
+        Err(error) => {
+            write_note(dir, &format!("替换程序失败，语音文件和原程序仍可用：{error}\n"));
+            return 1;
+        }
     }
     0
 }
@@ -832,41 +887,116 @@ fn apply_remake(dir: &Path) -> i32 {
 fn restore_remake(dir: &Path) -> i32 {
     let live = dir.join("clannad-remake.exe");
     let backup = dir.join("clannad-remake.exe.official");
-    if backup.is_file() {
-        let _ = std::fs::copy(&backup, &live);
-        let _ = std::fs::remove_file(&backup);
+    let patched = dir.join("zh-voice").join("clannad-remake.patched.exe");
+    if !backup.is_file() {
+        return 0;
+    }
+    if path_present(&live) && !same_file(&live, &backup) && !same_file(&live, &patched) {
+        let message = "当前游戏程序无法确认是本 MOD 替换的版本。程序和备份均已保留。";
+        write_note(dir, message);
+        return 1;
+    }
+    if !same_file(&live, &backup) {
+        if let Err(error) = copy_executable(&backup, &live) {
+            write_note(dir, &format!("还原游戏程序失败，已保留原程序备份：{error}\n"));
+            return 1;
+        }
+    }
+    if let Err(error) = std::fs::remove_file(&backup) {
+        write_note(dir, &format!("游戏程序已还原，旧备份暂时保留：{error}\n"));
     }
     0
 }
 
-fn apply_steam(dir: &Path) -> i32 {
-    let koe = dir.join("koe");
+fn archive_names(bank: &Path) -> Result<Vec<String>, String> {
+    let archive_error = |error| format!("无法读取语音库 {}：{error}", bank.display());
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(bank).map_err(archive_error)? {
+        let entry = entry.map_err(archive_error)?;
+        if entry.path().extension().is_some_and(|ext| ext.eq_ignore_ascii_case("ovk")) {
+            let meta = entry.metadata().map_err(archive_error)?;
+            if !meta.is_file() || meta.len() == 0 {
+                return Err(format!("语音档无效：{}", entry.path().display()));
+            }
+            names.push(entry.file_name().to_string_lossy().to_ascii_lowercase());
+        }
+    }
+    if names.is_empty() {
+        return Err(format!("语音库没有 OVK 文件：{}", bank.display()));
+    }
+    names.sort_unstable();
+    Ok(names)
+}
+
+fn discard_old_bank(bank: &Path, archives: &[String]) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(bank)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        if entry.file_type()?.is_file() && archives.binary_search(&name).is_ok() {
+            std::fs::remove_file(entry.path())?;
+        }
+    }
+    std::fs::remove_dir(bank)
+}
+
+fn install_steam_bank(dir: &Path) -> Result<(), String> {
     let japanese = dir.join("koe.ja");
+    let original = if path_present(&japanese) { japanese } else { dir.join("koe") };
+    if is_junction(&original) {
+        return Err("没有独立的日语语音库，未修改当前语音。".into());
+    }
+    let originals = archive_names(&original)?;
     let chinese = dir.join("koe.zh");
-    if !chinese.is_dir() {
-        return 1;
-    }
-    if koe.exists() && !is_junction(&koe) && !japanese.exists() {
-        if let Err(error) = std::fs::rename(&koe, &japanese) {
-            write_note(dir, &format!("无法备份 koe：{error}\n请先关闭游戏再安装。原版目录没有被改写。\n"));
-            return 1;
+    let pending = dir.join("zh-voice").join("koe.pending");
+    let previous = dir.join("zh-voice").join("koe.previous");
+    for bank in [&chinese, &pending, &previous] {
+        if path_present(bank) && (!bank.is_dir() || is_junction(bank)) {
+            return Err(format!("语音目录不是普通目录：{}", bank.display()));
         }
     }
-    if !japanese.is_dir() {
-        write_note(dir, "没有日语备份，已停止，没有改当前正在使用的 koe。\n");
-        return 1;
-    }
-    if koe.exists() {
-        if !is_junction(&koe) {
-            write_note(dir, "koe 和 koe.ja 同时存在，且 koe 不是联接。为避免盖掉原版，安装已停止。\n");
-            return 1;
-        }
-        if std::fs::remove_dir(&koe).is_err() {
-            write_note(dir, "无法切换 koe 联接。请关闭游戏后重新安装。\n");
-            return 1;
+    if previous.is_dir() {
+        if !chinese.is_dir() {
+            std::fs::rename(&previous, &chinese).map_err(|error| format!("无法恢复上一版语音库：{error}"))?;
+        } else if archive_names(&chinese)? == originals {
+            discard_old_bank(&previous, &originals).map_err(|error| format!("无法清理上次安装留下的语音备份：{error}"))?;
+        } else {
+            return Err("发现上次安装留下的语音备份，当前库不完整。已保留两者。".into());
         }
     }
-    match select_koe(dir, true) {
+    if !pending.is_dir() {
+        if archive_names(&chinese)? != originals {
+            return Err("中文语音库不完整，未切换。".into());
+        }
+        return switch_koe(dir, true, true);
+    }
+    if archive_names(&pending)? != originals {
+        return Err("新生成的语音库不完整，未切换。".into());
+    }
+    let had_chinese = chinese.is_dir();
+    if had_chinese {
+        std::fs::rename(&chinese, &previous).map_err(|error| format!("无法暂存上一版语音库：{error}"))?;
+    }
+    if let Err(error) = std::fs::rename(&pending, &chinese) {
+        if had_chinese {
+            std::fs::rename(&previous, &chinese).map_err(|rollback| format!("{error}。旧语音库仍保存在 {}：{rollback}", previous.display()))?;
+        }
+        return Err(format!("无法启用新语音库：{error}"));
+    }
+    if let Err(error) = switch_koe(dir, true, true) {
+        std::fs::rename(&chinese, &pending).map_err(|rollback| format!("{error}。无法移回新语音库：{rollback}"))?;
+        if had_chinese {
+            std::fs::rename(&previous, &chinese).map_err(|rollback| format!("{error}。旧语音库仍保存在 {}：{rollback}", previous.display()))?;
+        }
+        return Err(error);
+    }
+    if had_chinese {
+        let _ = discard_old_bank(&previous, &originals);
+    }
+    Ok(())
+}
+
+fn apply_steam(dir: &Path) -> i32 {
+    match install_steam_bank(dir) {
         Ok(()) => {
             write_note(dir, "已接上中文语音。日语原声在 koe.ja，没有删除。\n用「CLANNAD 中文语音」或 Steam 启动。\n");
             0
@@ -881,11 +1011,31 @@ fn apply_steam(dir: &Path) -> i32 {
 fn restore_steam(dir: &Path) -> i32 {
     let koe = dir.join("koe");
     let japanese = dir.join("koe.ja");
-    if koe.exists() && is_junction(&koe) {
-        let _ = std::fs::remove_dir(&koe);
+    if path_present(&koe) && !is_junction(&koe) {
+        return 0;
     }
-    if japanese.is_dir() && !koe.exists() {
-        let _ = std::fs::rename(&japanese, &koe);
+    if !path_present(&japanese) && !path_present(&koe) {
+        return 0;
+    }
+    if !japanese.is_dir() || is_junction(&japanese) || archive_names(&japanese).is_err() {
+        write_note(dir, "日语备份不可用，已保留当前的语音目录。\n");
+        return 1;
+    }
+    let link = dir.join(format!("koe.uninstall-{}", std::process::id()));
+    let had_link = path_present(&koe);
+    if had_link {
+        if path_present(&link) || std::fs::rename(&koe, &link).is_err() {
+            write_note(dir, "无法暂存原语音联接，游戏语音保持原状。\n");
+            return 1;
+        }
+    }
+    if let Err(error) = std::fs::rename(&japanese, &koe) {
+        let recovered = !had_link || std::fs::rename(&link, &koe).is_ok();
+        write_note(dir, &format!("恢复日语语音失败：{error}。恢复此前联接：{recovered}\n"));
+        return 1;
+    }
+    if had_link {
+        let _ = std::fs::remove_dir(&link);
     }
     0
 }

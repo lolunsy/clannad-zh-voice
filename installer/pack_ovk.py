@@ -13,28 +13,25 @@ resampled to 48 kHz mono before they go in. Clips that are already
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shutil
+import stat
 import struct
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-
-FFMPEG_DEFAULT = r"C:\Users\小智\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1-full_build\bin\ffmpeg.exe"
-
 
 def find_ffmpeg() -> str:
     chosen = os.environ.get("FFMPEG")
     if chosen and Path(chosen).is_file():
         return chosen
-    found = shutil.which("ffmpeg")
-    if found:
-        return found
     beside = Path(__file__).with_name("ffmpeg.exe")
     if beside.is_file():
         return str(beside)
-    return FFMPEG_DEFAULT
+    return shutil.which("ffmpeg") or "ffmpeg"
 
 
 def ogg_info(data: bytes) -> tuple[int, int, int]:
@@ -80,18 +77,16 @@ def voice_names(bank: str, number: int) -> list[str]:
     return names
 
 
-def resample(src: Path, dest: Path) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    temporary = dest.with_suffix(".part.ogg")
-    subprocess.run(
+def resample(data: bytes) -> bytes:
+    return subprocess.run(
         [
-            find_ffmpeg(), "-y", "-nostdin", "-v", "error", "-i", str(src),
-            "-ac", "1", "-ar", "48000", "-c:a", "libvorbis", "-q:a", "4",
-            str(temporary),
+            find_ffmpeg(), "-nostdin", "-v", "error", "-f", "ogg", "-i", "pipe:0",
+            "-ac", "1", "-ar", "48000", "-c:a", "libvorbis", "-q:a", "4", "-f", "ogg", "pipe:1",
         ],
+        input=data,
+        stdout=subprocess.PIPE,
         check=True,
-    )
-    temporary.replace(dest)
+    ).stdout
 
 
 def load_replacement(src: Path, cache: Path) -> bytes:
@@ -99,15 +94,29 @@ def load_replacement(src: Path, cache: Path) -> bytes:
     channels, rate, _samples = ogg_info(data)
     if channels == 1 and rate == 48000:
         return data
-    cached = cache / (src.stem + ".ogg")
-    src_mtime = src.stat().st_mtime
-    if (
-        not cached.is_file()
-        or cached.stat().st_size < 64
-        or cached.stat().st_mtime < src_mtime
-    ):
-        resample(src, cached)
-    return cached.read_bytes()
+    cached = cache / (src.stem + ".cache")
+    signature = b"mono48-vorbis-q4-v1 " + hashlib.sha256(data).hexdigest().encode("ascii") + b"\n"
+    try:
+        previous = cached.read_bytes()
+        if previous.startswith(signature):
+            payload = previous[len(signature):]
+            if ogg_info(payload)[:2] == (1, 48000):
+                return payload
+    except (FileNotFoundError, ValueError):
+        pass
+    converted = resample(data)
+    if ogg_info(converted)[:2] != (1, 48000):
+        raise ValueError(f"unexpected conversion format for {src.name}")
+    cache.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=cache)
+    temporary_path = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as temporary:
+            temporary.write(signature + converted)
+        temporary_path.replace(cached)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+    return converted
 
 
 def build_one(src: Path, voices: Path, cache: Path, dest_dir: Path) -> str:
@@ -152,6 +161,8 @@ def build_one(src: Path, voices: Path, cache: Path, dest_dir: Path) -> str:
 def validate(path: Path) -> None:
     blob = path.read_bytes()
     rows = read_table(blob)
+    if not rows:
+        raise ValueError(f"empty archive: {path.name}")
     end = 4 + len(rows) * 16
     spans = []
     for size, offset, number, samples in rows:
@@ -176,30 +187,59 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--only", default="")
+    parser.add_argument("--pending", action="store_true", help="replace a disposable installer staging bank")
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
+    if args.pending and (args.only or args.out.name != "koe.pending"):
+        parser.error("--pending requires a complete build to a directory named koe.pending")
     ffmpeg = find_ffmpeg()
     if not Path(ffmpeg).is_file():
         print("ffmpeg missing", ffmpeg, file=sys.stderr)
         return 1
-    args.out.mkdir(parents=True, exist_ok=True)
-    args.cache.mkdir(parents=True, exist_ok=True)
     sources = sorted(args.koe.glob("*.ovk"))
     if args.only:
         sources = [path for path in sources if path.name.lower() == args.only.lower()]
+    if not sources:
+        print(f"no matching OVK archives in {args.koe}", file=sys.stderr)
+        return 1
     print(f"archives {len(sources)}", flush=True)
     workers = max(1, args.workers)
-    done = 0
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [
-            pool.submit(build_one, path, args.voices, args.cache, args.out) for path in sources
-        ]
-        for future in as_completed(futures):
-            done += 1
-            print(f"[{done}/{len(sources)}] {future.result()}", flush=True)
-    if args.only:
-        validate(args.out / sources[0].name)
-        print("validate ok", sources[0].name, flush=True)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="ovk-build-", dir=args.out.parent) as temp:
+        staging = Path(temp) / "bank"
+        staging.mkdir()
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(build_one, path, args.voices, args.cache, staging) for path in sources
+            ]
+            for done, future in enumerate(as_completed(futures), 1):
+                print(f"[{done}/{len(sources)}] {future.result()}", flush=True)
+        for source in sources:
+            validate(staging / source.name)
+        if args.pending:
+            previous = Path(temp) / "previous-pending"
+            try:
+                old = args.out.lstat()
+            except FileNotFoundError:
+                old = None
+            if old is not None:
+                if (not stat.S_ISDIR(old.st_mode) or args.out.is_symlink()
+                    or getattr(old, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                    raise ValueError(f"not a regular staging directory: {args.out}")
+                if any(not entry.is_file() or entry.suffix.lower() != ".ovk" for entry in args.out.iterdir()):
+                    raise ValueError(f"unexpected files in staging directory: {args.out}")
+                args.out.rename(previous)
+            try:
+                staging.rename(args.out)
+            except OSError:
+                if old is not None:
+                    previous.rename(args.out)
+                raise
+        else:
+            args.out.mkdir(exist_ok=True)
+            for source in sources:
+                (staging / source.name).replace(args.out / source.name)
+    print(f"validate ok ({len(sources)} archives)", flush=True)
     return 0
 
 

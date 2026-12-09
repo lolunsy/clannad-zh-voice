@@ -11,10 +11,10 @@
 | --- | --- | --- |
 | 游戏目录里有什么 | `clannad-remake.exe` | `SiglusEngine_Steam.exe` |
 | 语音包（两条线都要下） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip) 653 MiB | 同一份 |
-| 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake-setup.exe) 2.7 MB | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-steam-setup.exe) 237 MB |
-| 怎么选语言 | 游戏里：设置 → 角色语音 | 进游戏前，用「CLANNAD 中文语音」选择 |
+| 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) 2.7 MiB | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) 237 MiB |
+| 怎么选语言 | 进游戏前用「CLANNAD 中文语音」选择。另装匹配的切换程序后，也可在游戏内切换 | 进游戏前，用「CLANNAD 中文语音」选择 |
 
-**只想装重制版、想一次下完**：直接下 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake.zip)（656 MiB），语音和安装程序已经放在同一个文件夹里，解压就能装。
+**重制版一键安装**可以用 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake.zip)（656 MiB）。解压后运行自带的安装器。
 
 安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文件夹里再运行。它会检查旁边的「语音」文件夹，缺了会提示，不会装错。
 以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。
@@ -34,7 +34,13 @@
 
 游戏要用作者的外接版：`standard.pak` 大约 2.86 GB。大约 4.36 GB 的全量版不能用这个包。
 
-资源包和切换程序一致时，打开「设置 → 角色语音」，汉语和日语可以随时换，不用重启。资源包若被作者重做，中文语音仍在，游戏里的切换按钮要等换上对应程序；在此之前用桌面的「CLANNAD 中文语音」选日语。
+公开的一键合集提供语音和安装器。游戏内热切换需要与 `standard.pak` 匹配的 `程序/clannad-remake.patched.exe`。装上匹配补丁后即可在「设置 → 角色语音」切换。使用官方程序时，可以在进游戏前用桌面的「CLANNAD 中文语音」选择语言。
+
+**重制版游戏内选择汉语**（已安装匹配的热切换补丁）
+
+![重制版环境设置的角色语音标签，当前已选择汉语](docs/screenshots/remake-voice-language.png)
+
+需要自行构建热切换程序时，可在重制版 v2.1.1 源码提交 `491f0c7a` 上应用源码补丁，按上游说明构建 Windows 外接版，再把生成的程序改名为 `clannad-remake.patched.exe` 放入语音包旁的「程序」目录。 [热切换源码补丁及安装器发布页](https://github.com/lolunsy/clannad-zh-voice/releases/latest)
 
 v7.5 语音包包含 38,526 条中文语音，另有 4,003 条沿用游戏自带的日语。
 
@@ -49,6 +55,10 @@ v7.5 语音包包含 38,526 条中文语音，另有 4,003 条沿用游戏自带
 安装程序读取你电脑上的 `koe`，把中文语音生成成原版能读的语音库。日语原声留在你自己的游戏里，不会删掉，也不会放进这个下载。生成需要一段时间。
 
 装好以后，`koe` 改名为 `koe.ja`，中文在 `koe.zh`，游戏看到的 `koe` 指向其中一边。原版游戏里没有语音设置，也不能在对话中途切换。打开「CLANNAD 中文语音」，选好汉语或日语，再开始。以后用 Steam 的开始按钮，会沿用上次的选择。
+
+**Steam 原版启动前选择汉语**
+
+![Steam 原版中文语音启动器，当前已选择汉语](docs/screenshots/steam-voice-language.png)
 
 Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一次原版安装程序即可接回中文。
 
