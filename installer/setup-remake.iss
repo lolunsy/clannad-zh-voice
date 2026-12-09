@@ -33,7 +33,7 @@ Name: "default"; MessagesFile: "compiler:Default.isl,F:\clannd\tools\zh-mod\zh-u
 WelcomeLabel2=安装程序会把旁边「语音」文件夹里的语音装进游戏。%n%n请把整个文件夹一起拷贝。只换安装程序时，语音文件夹不用动。
 
 [Files]
-Source: "{src}\语音\voice-*.ogg"; DestDir: "{app}\assets\audio"; Flags: external onlyifdoesntexist
+Source: "{src}\语音\voice-*.ogg"; DestDir: "{app}\assets\audio"; Flags: external ignoreversion
 Source: "{src}\语音\preview.json"; DestDir: "{app}\assets\audio"; Flags: external ignoreversion
 Source: "{src}\语音\version.json"; DestDir: "{app}\assets\audio"; Flags: external ignoreversion
 Source: "{src}\程序\clannad-remake.patched.exe"; DestDir: "{app}\zh-voice"; Flags: external ignoreversion skipifsourcedoesntexist

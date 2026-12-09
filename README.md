@@ -10,11 +10,11 @@
 | | 重制版 | Steam 原版 |
 | --- | --- | --- |
 | 游戏目录里有什么 | `clannad-remake.exe` | `SiglusEngine_Steam.exe` |
-| 语音包（两条线都要下） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip) 677 MB | 同一份 |
+| 语音包（两条线都要下） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-pack.zip) 653 MiB | 同一份 |
 | 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake-setup.exe) 2.7 MB | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-steam-setup.exe) 237 MB |
 | 怎么选语言 | 游戏里：设置 → 角色语音 | 进游戏前，用「CLANNAD 中文语音」选择 |
 
-**只想装重制版、想一次下完**：直接下 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake.zip)（681 MB），语音和安装程序已经放在同一个文件夹里，解压就能装。
+**只想装重制版、想一次下完**：直接下 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.0/CLANNAD-zh-voice-remake.zip)（656 MiB），语音和安装程序已经放在同一个文件夹里，解压就能装。
 
 安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文件夹里再运行。它会检查旁边的「语音」文件夹，缺了会提示，不会装错。
 以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。
@@ -30,11 +30,13 @@
 3. 运行它，路径选择重制版目录。
 4. 从原来的游戏图标进入。桌面会多一个「CLANNAD 中文语音」。
 
+旧版 MOD 升级时，请解压到新文件夹再运行当前安装程序。若旧 MOD 在游戏目录的 `assets/audio` 中留下 `voice-450203360.ogg`，请把它移到该目录之外，让这一句恢复为游戏自带的日语。
+
 游戏要用作者的外接版：`standard.pak` 大约 2.86 GB。大约 4.36 GB 的全量版不能用这个包。
 
 资源包和切换程序一致时，打开「设置 → 角色语音」，汉语和日语可以随时换，不用重启。资源包若被作者重做，中文语音仍在，游戏里的切换按钮要等换上对应程序；在此之前用桌面的「CLANNAD 中文语音」选日语。
 
-这个压缩包是 38527 条中文语音。另外 4002 条按制作时的决定留成日语，没有放进这个公开压缩包。
+v7.5 语音包包含 38,526 条中文语音，另有 4,003 条沿用游戏自带的日语。
 
 ## Steam 原版语音
 
