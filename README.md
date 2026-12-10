@@ -1,26 +1,27 @@
 # CLANNAD 中文语音
 
-这个项目有两条线，各装各的游戏，互不代替。
+为《CLANNAD》提供 38,525 条中文配音，支持 Windows 重制版、Steam 原版，以及 Android 重制版语音助手测试版。没有中文配音的台词继续使用玩家自己的日语原声。
 
 试听每个角色的一句中文：[试听页](https://lolunsy.github.io/clannad-zh-voice/)。
 
 ## 先选你玩的是哪一版
 
-| | 重制版 | Steam 原版 |
+| 游戏 | 安装工具 | 语音切换 |
 | --- | --- | --- |
-| 游戏目录里有什么 | `clannad-remake.exe` | `SiglusEngine_Steam.exe` |
-| 语音包（两条线共用） | [CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-pack.zip) 653 MiB | 同一份 |
-| 再下对应的安装程序 | [remake-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) | [steam-setup.exe](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) |
-| 怎么选语言 | 进游戏前用「CLANNAD 中文语音」选择。另装匹配的切换程序后，也可在游戏内切换 | 进游戏前，用「CLANNAD 中文语音」选择 |
+| Windows 重制版 | [重制版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) | 启动前切换，匹配的补丁也支持游戏内切换 |
+| Steam 原版 | [Steam 原版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) | 启动前切换 |
+| Android 重制版 | [安卓语音助手 APK（测试版）](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk) · [手机教程](docs/android.md) | 在助手中切换后重开游戏 |
+
+三个入口共用 [完整中文语音包 CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.2/CLANNAD-zh-voice-pack.zip)（653 MiB）。安卓测试可先下载 [开场三句样例](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Android-Opening-Sample.zip)（约 69 KB），在助手里直接选择 ZIP。
 
 **重制版一键安装**可以用 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake.zip)（656 MiB）。解压后运行自带的安装器。
 
-安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文件夹里再运行。它会检查旁边的「语音」文件夹，缺了会提示，不会装错。
+Windows 安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文件夹里再运行。它会检查旁边的「语音」文件夹，缺了会提示。
 以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。
 
 重制版本体：<https://github.com/MuRongxin/CLANNAD-remake>
 
-## 重制版语音
+## Windows 重制版语音
 
 给重制版用。路径不要选成 Steam 目录；安装程序看到 `SiglusEngine_Steam.exe` 会停下。
 
@@ -60,6 +61,10 @@ v7.5 公开修订版包含 38,525 条中文语音，其余条目使用游戏自�
 ![Steam 原版中文语音启动器，当前已选择汉语](docs/screenshots/steam-voice-language.png)
 
 Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一次原版安装程序即可接回中文。
+
+## Android 重制版语音
+
+语音助手独立安装，支持 Android 8 及以上。它从手机上已下载的 ZIP 导入中文语音，并在首次切换时备份日语。请选重制版正在直接读取的原版资源目录，切换前完全退出重制版，完成后重新打开。Android 15 模拟器已通过游戏内中文播放和恢复日语；手机真机和开启「游戏资源加速」的路径仍待实测。 [手机安装与恢复教程](docs/android.md) · [安卓测试版发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/android-assistant-v0.1.0)
 
 ## 感谢重制版
 
