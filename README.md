@@ -1,6 +1,6 @@
 # CLANNAD 中文语音
 
-为《CLANNAD》提供 38,525 条中文配音，支持 Windows 重制版、Steam 原版，以及 Android 重制版语音助手测试版。没有中文配音的台词继续使用玩家自己的日语原声。
+为《CLANNAD》提供 38,525 条中文配音，支持 Windows 重制版、Steam 原版和 Android 重制版。没有中文配音的台词继续使用玩家自己的日语原声。
 
 试听每个角色的一句中文：[试听页](https://lolunsy.github.io/clannad-zh-voice/)。
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Windows 重制版 | [重制版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-remake-setup.exe) | 启动前切换，匹配的补丁也支持游戏内切换 |
 | Steam 原版 | [Steam 原版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/latest/download/CLANNAD-zh-voice-steam-setup.exe) | 启动前切换 |
-| Android 重制版 | [安卓语音助手 APK（测试版）](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk) · [手机教程](docs/android.md) | 在助手中切换后重开游戏 |
+| Android 重制版 | [安卓语音助手 v0.1.0 APK](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk) · [手机教程](docs/android.md) | 在助手中切换后重开游戏 |
 
 三个入口共用 [完整中文语音包 CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.2/CLANNAD-zh-voice-pack.zip)（653 MiB）。安卓测试可先下载 [开场三句样例](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Android-Opening-Sample.zip)（约 69 KB），在助手里直接选择 ZIP。
 
@@ -64,7 +64,7 @@ Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一
 
 ## Android 重制版语音
 
-语音助手独立安装，支持 Android 8 及以上。它从手机上已下载的 ZIP 导入中文语音，并在首次切换时备份日语。请选重制版正在直接读取的原版资源目录，切换前完全退出重制版，完成后重新打开。Android 15 模拟器已通过游戏内中文播放和恢复日语；手机真机和开启「游戏资源加速」的路径仍待实测。 [手机安装与恢复教程](docs/android.md) · [安卓测试版发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/android-assistant-v0.1.0)
+语音助手独立安装，支持 Android 8 及以上。它从手机上已下载的 ZIP 导入中文语音，并在首次切换时备份日语。请选重制版正在直接读取的原版资源目录，切换前完全退出重制版，完成后重新打开。Android 15 模拟器已通过游戏内中文播放和恢复日语。手机真机和开启「游戏资源加速」的路径仍待实测。 [手机安装与恢复教程](docs/android.md) · [安卓助手发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/android-assistant-v0.1.0)
 
 ## 感谢重制版
 
