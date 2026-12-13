@@ -6,9 +6,9 @@
 
 - [安卓语音助手 v0.1.0 APK](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk)
 - [开场三句样例 ZIP，约 69 KB](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Android-Opening-Sample.zip)
-- [完整中文语音包 ZIP，653 MiB](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.2/CLANNAD-zh-voice-pack.zip)
+- [完整中文语音包 ZIP，677 MiB](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.3/CLANNAD-zh-voice-pack.zip)
 
-手机直接下载即可。APK 用于安装助手，语音 ZIP 保持原样，在助手内打开。推荐先用开场样例确认切换与恢复，再换整包。使用整包时建议预留约 3 GB 空间，用于暂存和备份。
+手机直接下载即可。APK 用于安装助手，语音 ZIP 保持原样，在助手内打开。推荐先用开场样例确认切换与恢复，再换整包。使用整包时建议预留约 3 GB 空间，用于暂存和备份。已用助手装过旧版中文语音的玩家，可选中 v7.6 整包再次切换，助手会用此前备份的日语库和新版 ZIP 重建语音库。
 
 ## 切成汉语
 
@@ -31,4 +31,4 @@
 
 ## 验证范围
 
-Android 11 模拟器完整导入了 38,525 条中文，并核对恢复后的 191 个 OVK 文件与原版 SHA-256 一致。Android 15 模拟器在同一台设备上验证了助手换汉语、重制版播放中文、助手恢复日语、重开游戏读取同一个存档并播放日语。实体手机和资源加速模式仍待实测。
+Android 11 模拟器已用助手完整导入 v7.6 的 38,457 条中文语音，恢复日语后的 191 个 OVK 文件均与原始 SHA-256 匹配。Android 15 模拟器在同一台设备上验证了助手换汉语、重制版播放中文、助手恢复日语、重开游戏读取同一个存档并播放日语。实体手机和资源加速模式仍待实测。

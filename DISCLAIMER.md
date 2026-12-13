@@ -10,7 +10,7 @@ Copyright (c) 2026 lolunsy。项目原创的 `launcher/` 与 `installer/` 代码
 
 - 中文语音由 lolunsy 制作和整理，主要使用 IndexTTS 2.5 合成，音色与情绪参考游戏日语语音。语音包附有对应的模型许可。合成音频可能存在发音或演出偏差。 [IndexTTS 2.5](https://huggingface.co/IndexTeam/IndexTTS-2.5)
 - 原作剧本、角色、原录音及美术等依各自权利归属处理。仓库的重制版画面、试听页立绘及背景来自 MuRongxin 的《CLANNAD Remake》。素材和声线的使用范围以相应权利人的许可为准。 [重制版](https://github.com/MuRongxin/CLANNAD-remake) · [Key 二次创作指南](https://key.visualarts.gr.jp/guideline)
-- v7.5 公开修订版提供 38,525 条中文配音。原录音拼接条目 `342603780` 改由玩家本机游戏播放原声。其余缺少中文覆盖的条目同样由游戏提供。
+- v7.6 公开版提供 38,457 条中文配音。本轮公开更新包含 216 条中文重配、13 条中文补录和 81 条日语回退。含原录音片段的 12 条沿用 v7.5 的中文音轨。 缺少中文覆盖的条目由玩家自己的游戏读取日语。
 
 ## 使用范围
 
