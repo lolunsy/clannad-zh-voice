@@ -6,9 +6,9 @@
 
 - [安卓语音助手 v0.1.0 APK](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk)
 - [开场三句样例 ZIP，约 69 KB](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Android-Opening-Sample.zip)
-- [完整中文语音包 ZIP，677 MiB](https://github.com/lolunsy/clannad-zh-voice/releases/download/v1.0.3/CLANNAD-zh-voice-pack.zip)
+- [完整中文语音包 ZIP，680 MiB](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.7/CLANNAD-zh-voice-pack.zip)
 
-手机直接下载即可。APK 用于安装助手，语音 ZIP 保持原样，在助手内打开。推荐先用开场样例确认切换与恢复，再换整包。使用整包时建议预留约 3 GB 空间，用于暂存和备份。已用助手装过旧版中文语音的玩家，可选中 v7.6 整包再次切换，助手会用此前备份的日语库和新版 ZIP 重建语音库。
+手机直接下载即可。APK 用于安装助手，语音 ZIP 保持原样，在助手内打开。推荐先用开场样例确认切换与恢复，再换整包。使用整包时建议预留约 3 GB 空间，用于暂存和备份。已用助手装过旧版中文语音的玩家，可选中 v7.7 整包再次切换，助手会用此前备份的日语库和新版 ZIP 重建语音库。
 
 ## 切成汉语
 
@@ -30,5 +30,7 @@
 确认助手选择的是游戏正在使用的原版目录。v0.1.0 适用于**游戏直接读取原版资源目录**的模式。若首次设定时开启了「游戏资源加速」，重制版可能仍在读取它的内部副本。请保留游戏数据和存档，避免用系统「清除存储」来切换。
 
 ## 验证范围
+
+v7.7 已用助手的语音切换代码在电脑上的隔离目录测试。从 v7.6 升级后，逐条核对了全部 38,460 条中文语音。恢复日语后，191 个语音库与原文件的 SHA-256 全部一致。本次未在安卓手机上重新测试。
 
 Android 11 模拟器已用助手完整导入 v7.6 的 38,457 条中文语音，恢复日语后的 191 个 OVK 文件均与原始 SHA-256 匹配。Android 15 模拟器在同一台设备上验证了助手换汉语、重制版播放中文、助手恢复日语、重开游戏读取同一个存档并播放日语。实体手机和资源加速模式仍待实测。
