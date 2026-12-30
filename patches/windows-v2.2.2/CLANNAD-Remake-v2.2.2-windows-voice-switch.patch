@@ -1,0 +1,595 @@
+diff --git a/build.rs b/build.rs
+index 9f46b3e4cc3b1d7e0b9f376c7720d08cf7f8099a..093e7e4ee6a64fcb84a6c261bdfa0b53b1245e83 100644
+--- a/build.rs
++++ b/build.rs
+@@ -140,6 +140,44 @@ impl WindowsPack {
+         format!("AssetBytes::Packed {{ start: {start}, end: {} }}", self.len)
+     }
+ 
++    // The release's packaged media can vary by toolchain. Link a side-by-side
++    // build to the exact Windows v2.2.2 pack, keeping its existing integrity checks.
++    fn use_release_pak(&mut self, path: &Path) -> (String, String) {
++        use std::io::Read;
++        const ART_END: u64 = 1_571_333_214;
++        const VIDEO_END: u64 = 1_665_030_075;
++        const PAYLOAD_END: u64 = 1_670_784_690;
++        const EXPECTED: &str = "53b72173e90933a155fe0680c9dc5bd0d7425f3aafd97ccd47f5f945f3d5620f";
++        println!("cargo:rerun-if-changed={}", path.display());
++        let mut file = fs::File::open(path).expect("Cannot open input standard.pak");
++        assert_eq!(file.metadata().unwrap().len(), PAYLOAD_END + 32, "Expected the v2.2.2 Windows release standard.pak");
++        assert_eq!(self.len, ART_END, "Unexpected artwork layout");
++        let mut original = Sha256::new();
++        let mut buf = vec![0; 1024 * 1024];
++        let mut pos = 0_u64;
++        for end in [ART_END, PAYLOAD_END] {
++            while pos < end {
++                let n = (end - pos).min(buf.len() as u64) as usize;
++                file.read_exact(&mut buf[..n]).unwrap();
++                original.update(&buf[..n]);
++                if pos >= ART_END {
++                    self.file.write_all(&buf[..n]).unwrap();
++                    self.digest.update(&buf[..n]);
++                    self.len += n as u64;
++                }
++                pos += n as u64;
++            }
++            assert_eq!(original.clone().finalize(), self.digest.clone().finalize(), "Pack differs from source artwork");
++        }
++        let mut trailer = [0_u8; 32];
++        file.read_exact(&mut trailer).unwrap();
++        assert_eq!(<[u8; 32]>::from(original.clone().finalize()), trailer, "Invalid standard.pak trailer");
++        original.update(trailer);
++        assert_eq!(format!("{:x}", original.finalize()), EXPECTED, "Unexpected v2.2.2 pack digest");
++        let range = |start: u64, end: u64| format!("AssetBytes::Packed {{ start: {start}, end: {end} }}");
++        (range(ART_END, VIDEO_END), range(VIDEO_END, PAYLOAD_END))
++    }
++
+     fn finish(self) {
+         let Self { out, mut file, digest, len } = self;
+         let id: [u8; 32] = digest.finalize().into();
+@@ -506,16 +544,24 @@ pub fn embedded_art(resource:&str)->Option<&'static Art>{
+     );
+     println!("cargo:rerun-if-changed=assets/cinematics/tv-ending");
+     println!("cargo:rerun-if-changed=tools/import_tv_ending.py");
+-    let tv_folder = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("tv-ending");
+-    let python = if cfg!(windows) { "python" } else { "python3" };
+-    let status = Command::new(python).arg("tools/import_tv_ending.py").arg(&tv_folder)
+-        .current_dir(&base).status().expect("Python is required to prepare the ending movie");
+-    assert!(status.success(), "could not prepare the two ending clips with FFmpeg");
+-    let video = embedded.slice(&tv_folder.join("video.mp4"));
++    println!("cargo:rerun-if-env-changed=CLANNAD_ZH_STOCK_PAK");
++    let (video, soundtrack) = if let (Some(pack), Some(input)) =
++        (embedded.windows.as_mut(), env::var_os("CLANNAD_ZH_STOCK_PAK"))
++    {
++        pack.use_release_pak(Path::new(&input))
++    } else {
++        let tv_folder = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("tv-ending");
++        let python = if cfg!(windows) { "python" } else { "python3" };
++        let status = Command::new(python).arg("tools/import_tv_ending.py").arg(&tv_folder)
++            .current_dir(&base).status().expect("Python is required to prepare the ending movie");
++        assert!(status.success(), "could not prepare the two ending clips with FFmpeg");
++        let video = embedded.slice(&tv_folder.join("video.mp4"));
++        let soundtrack = embedded.slice(&tv_folder.join("soundtrack.ogg"));
++        (video, soundtrack)
++    };
+     source.push_str(&format!(
+         "pub static TV_ENDING_VIDEO: AssetBytes = {video};\n"
+     ));
+-    let soundtrack = embedded.slice(&tv_folder.join("soundtrack.ogg"));
+     source.push_str(&format!(
+         "pub static TV_ENDING_AUDIO: AssetBytes = {soundtrack};\n"
+     ));
+diff --git a/src/audio.rs b/src/audio.rs
+index 06723994e41f186c6c506c193fea3b45700ea40c..88560cb45c105bbfde9595ce0afa69e32e13357b 100644
+--- a/src/audio.rs
++++ b/src/audio.rs
+@@ -9,11 +9,12 @@ use decoder::decode_audio;
+ mod settings;
+ pub(crate) mod setup;
+ pub(crate) mod sources;
++mod zh_voice;
+ pub(crate) use sources::take_failure as take_source_failure;
+ use music::MusicSource;
+ use clannad_remake::movies::TV_ENDING;
+ pub use settings::{
+-    AudioBus, AudioSettings, VOICE_CHARACTERS, actor_group, cast, voice_actor, voice_preview_id,
++    AudioBus, AudioSettings, VOICE_CHARACTERS, VoiceLanguage, actor_group, cast, voice_actor, voice_preview_id,
+ };
+ include!(concat!(env!("OUT_DIR"), "/voice_assets.rs"));
+ 
+@@ -588,7 +589,7 @@ impl Audio {
+         let Some(id) = voice_preview_id(group) else {
+             return;
+         };
+-        self.preview_clip(id);
++        self.preview_clip(&id);
+     }
+ 
+     pub fn preview_clip(&mut self, id: &str) {
+@@ -611,7 +612,7 @@ impl Audio {
+     }
+ 
+     pub fn previewing_character(&self, group: usize) -> bool {
+-        voice_preview_id(group).is_some_and(|id| self.previewing_clip(id))
++        voice_preview_id(group).is_some_and(|id| self.previewing_clip(&id))
+     }
+ 
+     pub fn previewing_clip(&self, id: &str) -> bool {
+@@ -911,6 +912,10 @@ impl Audio {
+     pub fn apply_settings(&mut self, settings: &AudioSettings) {
+         self.settings = settings.clone();
+         self.settings.normalize();
++        // Voice lookup happens on the mixer side, far from the settings page;
++        // keep the language flag in a global so a switch takes effect on the
++        // very next line of dialogue.
++        zh_voice::set_active(self.settings.voice_language == VoiceLanguage::Chinese);
+         if !self.settings.bgm_ducking {
+             self.duck_gain = 1.;
+             self.preview_duck_gain = 1.;
+@@ -1128,9 +1133,20 @@ pub(crate) fn check_original_audio() -> anyhow::Result<()> {
+         effects_count += 1;
+     }
+     println!("original_audio voice_bindings={} effect_bindings={effects_count} manifest_hashes=verified", VOICE_IDS.len());
+-    let mut ids: Vec<_> = (0..VOICE_CHARACTERS.len()).filter_map(voice_preview_id).collect();
+-    ids.extend(VOICE_IDS.iter().step_by((VOICE_IDS.len() / 16).max(1)).copied());
+-    ids.extend(["041400260", "680003660", "680303860", "800000760"]);
++    let mut ids: Vec<String> = (0..VOICE_CHARACTERS.len())
++        .filter_map(voice_preview_id)
++        .collect();
++    ids.extend(
++        VOICE_IDS
++            .iter()
++            .step_by((VOICE_IDS.len() / 16).max(1))
++            .map(|id| (*id).to_owned()),
++    );
++    ids.extend(
++        ["041400260", "680003660", "680303860", "800000760"]
++            .into_iter()
++            .map(str::to_owned),
++    );
+     ids.sort_unstable(); ids.dedup();
+     for id in &ids {
+         let data = voice_data(id).ok_or_else(|| anyhow::anyhow!("Original voice missing: {id}"))?;
+@@ -1159,9 +1175,28 @@ pub(crate) fn configure_sources(original: Option<std::path::PathBuf>, force_orig
+ pub(crate) fn check_audio_playback() -> anyhow::Result<()> {
+     let mut audio = Audio::new();
+     anyhow::ensure!(audio.available(), "音频输出设备不可用，无法完成播放验证");
++    // The probe must honour the saved language choice, otherwise it always
++    // measures the default and reports Chinese even when Japanese is selected.
++    let settings_path = clannad_remake::persistence::save_directory()?.join("settings.json");
++    match crate::settings::Settings::load(&settings_path) {
++        Ok(settings) => {
++            audio.apply_settings(&settings.audio);
++            println!(
++                "audio_check voice_language={:?} settings={}",
++                settings.audio.voice_language,
++                settings_path.display()
++            );
++        }
++        Err(error) => println!("audio_check voice_language=<unreadable: {error}>"),
++    }
+     audio.restore_music("title", 0, true);
+     audio.play_effect("S00", 0);
+-    audio.play_voice(Some("041400260"));
++    let args: Vec<String> = std::env::args().collect();
++    let clip = args.iter().position(|arg| arg == "--check-voice-id")
++        .and_then(|position| args.get(position + 1))
++        .map(String::as_str).unwrap_or("041400260");
++    anyhow::ensure!(matches!(clip.len(), 3 | 9) && clip.bytes().all(|value| value.is_ascii_digit()), "语音编号无效");
++    audio.play_voice(Some(clip));
+     anyhow::ensure!(audio.nature.is_some(), "Ambience source did not load");
+     let effect = audio.effects.iter().find(|track| track.channel == 0)
+         .and_then(|track| track.player.as_ref());
+@@ -1221,9 +1256,11 @@ fn load_music(source: &sources::Sources, theme: &str) -> std::io::Result<Cow<'st
+ 
+ pub(crate) fn voice_available(id: &str) -> std::io::Result<bool> {
+     if let Some(book)=clannad_remake::content::active() {return Ok(book.has_voice(id));}
++    // Chinese mode offers the loose pack; Japanese mode offers no local path at
++    // all, so availability is answered by the original Steam archives.
+     sources::current().contains(
+         "voice",
+-        &[format!("assets/audio/voice-{id}.ogg")],
++        &zh_voice::local_paths(id),
+         false,
+         |provider| provider.contains_voice(id),
+     )
+@@ -1238,14 +1275,12 @@ fn generated_sound_data() -> Option<Cow<'static, [u8]>> {
+ 
+ fn voice_data(id: &str) -> Option<Cow<'static, [u8]>> {
+     if let Some(book)=clannad_remake::content::active() {return book.voice(id).map(Cow::Owned);}
++    // Chinese reads the loose pack at the upstream path; Japanese passes no local
++    // path, so the loader goes straight to the original archives. A clip missing
++    // from a partial pack also falls through to the original, never an error.
++    let paths = zh_voice::local_paths(id);
+     sources::current()
+-        .load(
+-            "voice",
+-            id,
+-            &[format!("assets/audio/voice-{id}.ogg")],
+-            None,
+-            |provider| provider.voice(id),
+-        )
++        .load("voice", id, &paths, None, |provider| provider.voice(id))
+         .map_err(|error| {
+             eprintln!("Voice load failed: clip={id} error={error}");
+             sources::failed("voice", id, &error);
+diff --git a/src/audio/settings.rs b/src/audio/settings.rs
+index 4d3041f1953a9cbd3831baec84dcb37063ec3b56..f4489ddefea225d4cc37070544f56b714f6bd3ed 100644
+--- a/src/audio/settings.rs
++++ b/src/audio/settings.rs
+@@ -132,6 +132,41 @@ pub const VOICE_CHARACTERS: [VoiceCharacter; 20] = [
+     },
+ ];
+ 
++/// Which language the character voice clips are spoken in.
++///
++/// Chinese reads the loose `assets/audio/voice-<id>.ogg` pack shipped next to the
++/// executable (the same path upstream probes first); Japanese withholds local
++/// paths and reads the original Steam audio.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(rename_all = "lowercase")]
++pub enum VoiceLanguage {
++    Japanese,
++    #[default]
++    Chinese,
++}
++impl VoiceLanguage {
++    pub const ALL: [Self; 2] = [Self::Japanese, Self::Chinese];
++    pub const fn index(self) -> usize {
++        match self {
++            Self::Japanese => 0,
++            Self::Chinese => 1,
++        }
++    }
++    pub const fn from_index(index: usize) -> Self {
++        if index == 1 {
++            Self::Chinese
++        } else {
++            Self::Japanese
++        }
++    }
++    pub const fn label(self) -> &'static str {
++        match self {
++            Self::Japanese => "日语",
++            Self::Chinese => "汉语",
++        }
++    }
++}
++
+ #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+ #[serde(default)]
+ pub struct AudioSettings {
+@@ -143,6 +178,7 @@ pub struct AudioSettings {
+     pub continue_voice: bool,
+     pub character_volumes: [f32; 20],
+     pub character_enabled: [bool; 20],
++    pub voice_language: VoiceLanguage,
+ }
+ impl Default for AudioSettings {
+     fn default() -> Self {
+@@ -156,6 +192,7 @@ impl Default for AudioSettings {
+             continue_voice: false,
+             character_volumes: [1.; 20],
+             character_enabled: [true; 20],
++            voice_language: VoiceLanguage::default(),
+         }
+     }
+ }
+@@ -281,10 +318,17 @@ pub fn voice_actor(id: &str) -> u8 {
+     voice_metadata().actors.get(id).copied().unwrap_or(18)
+ }
+ 
+-/// First retained sample for a group; never substitute a different character's clip.
+-pub fn voice_preview_id(group: usize) -> Option<&'static str> {
++/// Audition clip for a group. Chinese mode prefers the pack's explicit sample
++/// (see `zh_voice::preview_sample`), because the script's first bound clip is
++/// often a wordless sigh that stays Japanese; otherwise the retained sample.
++pub fn voice_preview_id(group: usize) -> Option<String> {
++    if clannad_remake::content::active().is_none()
++        && let Some(id) = super::zh_voice::preview_sample(group)
++    {
++        return Some(id.to_owned());
++    }
+     let id = voice_metadata().samples.get(group)?.as_deref()?;
+-    super::voice_available(id).unwrap_or(false).then_some(id)
++    super::voice_available(id).unwrap_or(false).then(|| id.to_owned())
+ }
+ 
+ #[cfg(test)]
+@@ -326,7 +370,7 @@ mod tests {
+         assert_eq!(settings.voice_gain(6, true), 0.45);
+         assert!(voice_preview_id(6).is_some());
+         assert!(voice_preview_id(1).is_some());
+-        assert_eq!(voice_preview_id(17).map(voice_actor), Some(17));
++        assert_eq!(voice_preview_id(17).map(|id| voice_actor(&id)), Some(17));
+         assert!(voice_preview_id(usize::MAX).is_none());
+     }
+ 
+diff --git a/src/audio/zh_voice.rs b/src/audio/zh_voice.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0496be9b5f2cc64e843b8ebf92c124fc3568e91
+--- /dev/null
++++ b/src/audio/zh_voice.rs
+@@ -0,0 +1,147 @@
++//! Character voice language switch.
++//!
++//! The Chinese pack ships as loose `assets/audio/voice-<id>.ogg` — exactly the
++//! path the upstream loader already probes before falling back to the Steam
++//! archives. Chinese mode therefore needs no extra plumbing; Japanese mode just
++//! withholds that path, and the loader goes straight to the original audio.
++//!
++//! Because the files sit where upstream expects them, a stock `clannad-remake.exe`
++//! without this patch still plays Chinese. The patch only adds the ability to
++//! switch at runtime; it never makes the pack itself loadable-only-with-patch.
++use std::{
++    collections::HashMap,
++    path::PathBuf,
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        OnceLock,
++    },
++};
++
++/// Mirrors the settings page so the audio thread's lookup stays lock-free.
++/// Default is Chinese: the shipped directory contains the Chinese pack.
++static CHINESE: AtomicBool = AtomicBool::new(true);
++/// `CLANNAD_VOICE_ZH=1/0` overrides the saved setting, which makes a build easy
++/// to verify without clicking through the menu.
++static OVERRIDE: OnceLock<Option<bool>> = OnceLock::new();
++
++/// Files below this size cannot hold a decodable Vorbis frame.
++const MIN_CLIP_BYTES: u64 = 64;
++
++fn override_value() -> Option<bool> {
++    *OVERRIDE.get_or_init(|| {
++        std::env::var("CLANNAD_VOICE_ZH")
++            .ok()
++            .map(|value| !value.is_empty() && value != "0" && value != "false")
++    })
++}
++
++pub(super) fn set_active(active: bool) {
++    CHINESE.store(active, Ordering::Relaxed);
++}
++
++pub(super) fn active() -> bool {
++    override_value().unwrap_or_else(|| CHINESE.load(Ordering::Relaxed))
++}
++
++/// Paths handed to the local-first resource loader.
++///
++/// Chinese reads the loose pack; Japanese returns nothing at all, so the loader
++/// skips local files and reads the original Steam archives unchanged. This keeps
++/// one pack on disk and makes the switch instant.
++pub(super) fn local_paths(id: &str) -> Vec<String> {
++    if active() {
++        vec![format!("assets/audio/voice-{id}.ogg")]
++    } else {
++        Vec::new()
++    }
++}
++
++/// Cheap existence probe, used only to decide whether a preview sample is usable.
++fn clip_present(id: &str) -> bool {
++    let relative = format!("assets/audio/voice-{id}.ogg");
++    candidate_roots()
++        .into_iter()
++        .any(|root| has_clip(&root.join(&relative)))
++}
++
++fn has_clip(path: &PathBuf) -> bool {
++    std::fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.len() >= MIN_CLIP_BYTES)
++}
++
++/// Mirrors the loader's search roots: the executable's directory first, then the
++/// working directory, so a probe never disagrees with the loader itself.
++fn candidate_roots() -> Vec<PathBuf> {
++    let mut roots = Vec::new();
++    if let Ok(exe) = std::env::current_exe() {
++        if let Some(parent) = exe.parent() {
++            roots.push(parent.to_path_buf());
++        }
++    }
++    if let Ok(cwd) = std::env::current_dir() {
++        if !roots.iter().any(|root| root == &cwd) {
++            roots.push(cwd);
++        }
++    }
++    roots
++}
++
++/// Audition clips, keyed by character group, from the loose `assets/audio/preview.json`.
++///
++/// The opening script's first bound clip per character is often a wordless sigh
++/// (「唉…」「………」) that this pack deliberately keeps in Japanese, so switching to
++/// Chinese and pressing 「试听配音」 would otherwise play Japanese. The list is
++/// optional: absent, malformed or pointing at a missing clip all fall back to the
++/// script's own sample.
++static PREVIEW: OnceLock<Option<HashMap<usize, String>>> = OnceLock::new();
++
++#[derive(serde::Deserialize)]
++struct PreviewFile {
++    samples: HashMap<String, String>,
++}
++
++fn preview_map() -> Option<&'static HashMap<usize, String>> {
++    PREVIEW
++        .get_or_init(|| {
++            let relative = "assets/audio/preview.json";
++            let path = candidate_roots()
++                .into_iter()
++                .map(|root| root.join(relative))
++                .find(|path| path.is_file())?;
++            let file: PreviewFile =
++                serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
++            let samples: HashMap<usize, String> = file
++                .samples
++                .into_iter()
++                .filter_map(|(group, id)| Some((group.parse::<usize>().ok()?, id)))
++                .filter(|(_, id)| clip_present(id))
++                .collect();
++            (!samples.is_empty()).then_some(samples)
++        })
++        .as_ref()
++}
++
++/// Chinese sample for one character group; `None` keeps the script's own clip.
++pub(super) fn preview_sample(group: usize) -> Option<&'static str> {
++    if !active() {
++        return None;
++    }
++    preview_map()?.get(&group).map(String::as_str)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn language_selects_the_lookup_paths() {
++        let saved = active();
++        set_active(true);
++        assert_eq!(
++            local_paths("041400260"),
++            vec!["assets/audio/voice-041400260.ogg".to_string()]
++        );
++        set_active(false);
++        assert!(local_paths("041400260").is_empty());
++        set_active(saved);
++    }
++}
+diff --git a/src/ui/preferences.rs b/src/ui/preferences.rs
+index ad766e7c82df9a070abd913fca51b72e69fc9b95..7e901b840da9145af089367037114c0bad8ca31c 100644
+--- a/src/ui/preferences.rs
++++ b/src/ui/preferences.rs
+@@ -77,6 +77,18 @@ impl Ui {
+                     *enabled = !*enabled;
+                 }
+             }
++            VoiceLanguage(index) => {
++                if clannad_remake::content::active().is_some() {
++                    return Signal::None;
++                }
++                let language = crate::audio::VoiceLanguage::from_index(index);
++                if self.settings.audio.voice_language != language {
++                    self.settings.audio.voice_language = language;
++                    // The old sample belongs to the previous language.
++                    self.audio.stop_preview();
++                    self.notify(format!("配音已切换为{}，设置已保存", language.label()));
++                }
++            }
+         }
+         self.settings_preview_started = Instant::now();
+         self.settings.normalize();
+@@ -117,7 +129,7 @@ impl Ui {
+     }
+ 
+     pub(super) fn voice_preview_id(&self, character: usize) -> Option<String> {
+-        crate::audio::voice_preview_id(character).map(str::to_owned)
++        crate::audio::voice_preview_id(character)
+     }
+ 
+     pub fn is_fast_forwarding(&self) -> bool {
+diff --git a/src/ui/settings.rs b/src/ui/settings.rs
+index 84f40454bf7a50d1172b6f3aaf3311b2bf568521..6ea857315adb673983f9cbfaac8128c5b4bb693f 100644
+--- a/src/ui/settings.rs
++++ b/src/ui/settings.rs
+@@ -35,6 +35,7 @@ pub enum SettingChange {
+     ContinueVoice,
+     CharacterVolume(usize, f32),
+     CharacterEnabled(usize),
++    VoiceLanguage(usize),
+     GamepadDeadzone(f32),
+     GamepadScroll(f32),
+ }
+diff --git a/src/ui/settings_design.rs b/src/ui/settings_design.rs
+index 42c6a57932c1e44076780c497df89004e5c7de70..51732d1cb260ad9a645ad500bcef23a205190833 100644
+--- a/src/ui/settings_design.rs
++++ b/src/ui/settings_design.rs
+@@ -3,7 +3,7 @@ use super::BindingAction;
+ use super::settings::{SETTINGS_TABS, SettingChange, TAB_RAIL};
+ use super::settings_input::{ResetScope, SLIDER_END_INSET, SliderHit, SliderTarget};
+ use super::{Action, Button, Frame, Rect, Ui, View, contains};
+-use crate::audio::{PreviewMix, cast};
++use crate::audio::{PreviewMix, VoiceLanguage, cast};
+ use crate::bindings::{self, Shortcut};
+ use crate::render::{Quad, TITLE_WORDMARK_TEXTURE, Text, TextStyle};
+ use glyphon::Weight;
+@@ -1404,14 +1404,36 @@ impl Ui {
+             f,
+             "voice_heading",
+             "角色语音",
+-            [120., 235., 300., 34.],
++            [120., 235., 108., 34.],
+             24.,
+             true,
+         );
++        let main_story = clannad_remake::content::active().is_none();
++        if main_story {
++            let language = self.settings.audio.voice_language.index();
++            let [japanese, chinese] = VoiceLanguage::ALL;
++            self.draw_segmented_choices(
++                f,
++                "voice_language",
++                [232., 236., 148., 32.],
++                [
++                    (
++                        japanese.label(),
++                        Action::Setting(SettingChange::VoiceLanguage(japanese.index())),
++                    ),
++                    (
++                        chinese.label(),
++                        Action::Setting(SettingChange::VoiceLanguage(chinese.index())),
++                    ),
++                ],
++                language,
++                (language as f32, 0.),
++            );
++        }
+         label(
+             f,
+             "voice_note",
+-            "选择角色，单独调整配音。",
++            if main_story { "选择语言与角色，单独试听。" } else { "选择角色，单独调整配音。" },
+             [489., 240., 660., 30.],
+             16.,
+             false,
+@@ -2563,4 +2585,38 @@ mod tests {
+         assert_eq!(ui.engine.node().id, "hill.question");
+         std::fs::remove_dir_all(path).unwrap();
+     }
++
++    #[test]
++    fn zh_voice_settings_clicks_keep_story_and_persist_both_languages() {
++        use winit::event::MouseButton;
++        use crate::audio::VoiceLanguage;
++        let (mut ui, path) = temporary_ui("zh-voice-mouse");
++        ui.perform(Action::Jump("hill.question".into()));
++        ui.perform(Action::Open(View::Settings));
++        ui.perform(Action::SettingsTab(3));
++        ui.menu.tick(1000, true);
++        ui.settings_design.tick(400, true);
++        for (index, language) in [(0, VoiceLanguage::Japanese), (1, VoiceLanguage::Chinese)] {
++            let view = ui.frame();
++            let [x,y,w,h] = ui.buttons.iter()
++                .find(|b| matches!(b.action, Action::Setting(SettingChange::VoiceLanguage(i)) if i == index))
++                .expect("language choice must be clickable").rect;
++            assert!(view.text.iter().any(|item| item.value == language.label()));
++            ui.pointer_moved((x+w/2., y+h/2.));
++            ui.mouse_pressed(MouseButton::Left);
++            ui.mouse_released(MouseButton::Left, &[]);
++            assert_eq!(ui.settings.audio.voice_language, language);
++            let disk = crate::settings::Settings::load(&ui.settings_path).unwrap();
++            assert_eq!(disk.audio.voice_language, language);
++            assert_eq!(ui.engine.node().id, "hill.question");
++            println!("mouse click {index} saved {language:?}, story unchanged");
++            ui.menu.tick(1000, true);
++            ui.settings_design.tick(400, true);
++        }
++        ui.perform(Action::ReturnFromSettings);
++        assert_eq!(ui.view, View::Play);
++        assert_eq!(ui.engine.node().id, "hill.question");
++        assert_eq!(Ui::new(path.clone()).unwrap().settings.audio.voice_language, VoiceLanguage::Chinese);
++        std::fs::remove_dir_all(path).unwrap();
++    }
+ }

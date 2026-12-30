@@ -1,3 +1,12 @@
+CLANNAD 中文语音 v7.8 · Windows 重制版安装器 1.0.4
+
+先退出游戏，解压到新文件夹，把安装目标选到含 clannad-remake.exe 和 standard.pak 的目录。
+使用作者 2.2.2 稳定版时，直接运行游戏默认中文。用桌面「CLANNAD 中文语音」选择日语后再启动可听原声。
+游戏内切换需另行构建稳定版专用程序，详见 https://github.com/lolunsy/clannad-zh-voice/tree/main/patches/windows-v2.2.2
+公开包不含修改版游戏程序。请勿把旧版的程序、资源包或补丁复制到新目录。更新游戏前请先备份存档。
+语音文件位于游戏目录 assets\audio，已有 v7.8 且能听到中文的玩家无需重复安装。仅覆盖本篇，不含《智代 After》。
+
+旧版安装及卸载说明
 CLANNAD 中文语音 · 重制版
 
 安装不会因为版本号不同而拒绝。

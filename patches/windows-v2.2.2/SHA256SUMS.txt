@@ -1,0 +1,2 @@
+488f632195824e21c83bbc2e533d5a95399b9a81f208d9786edf9dcf397a586e  CLANNAD-Remake-v2.2.2-windows-voice-switch.patch
+0e2a365a04457c3d45e4ec49b5c6cd7c467a84fc8bcb6af12ec0fb4c483bf006  构建与使用.md

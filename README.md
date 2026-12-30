@@ -4,17 +4,19 @@ v7.8 为《CLANNAD》提供 38,460 条中文配音，支持 Windows 重制版、
 
 [试听角色配音，查看下载与安装教程](https://lolunsy.github.io/clannad-zh-voice/)
 
+[v7.8-r1 适配说明](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v7.8-r1) · 已验证重制版 v2.2.2 稳定版。38,460 条语音未变。新目录可用原有 v7.8 语音包搭配下方新版安装器。
+
 ## 先选你玩的是哪一版
 
 | 游戏 | 安装工具 | 语音切换 |
 | --- | --- | --- |
-| Windows 重制版 | [重制版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8/CLANNAD-zh-voice-remake-setup.exe) | 装好即可进游戏听中文，匹配的补丁支持游戏内切换 |
+| Windows 重制版 | [重制版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8-r1/CLANNAD-zh-voice-remake-setup.exe) | 装好即可进游戏听中文，匹配的补丁支持游戏内切换 |
 | Steam 原版 | [Steam 原版安装器](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8/CLANNAD-zh-voice-steam-setup.exe) | 启动前切换 |
 | Android 重制版 | [安卓语音助手 v0.1.0 APK](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Voice-Assistant-Android-v0.1.0.apk) · [手机教程](docs/android.md) | 在助手中切换后重开游戏 |
 
 三个入口共用 [完整中文语音包 CLANNAD-zh-voice-pack.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8/CLANNAD-zh-voice-pack.zip)（681 MiB）。安卓测试可先下载 [开场三句样例](https://github.com/lolunsy/clannad-zh-voice/releases/download/android-assistant-v0.1.0/CLANNAD-Android-Opening-Sample.zip)（约 69 KB），在助手里直接选择 ZIP。
 
-**重制版一键安装**可以用 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8/CLANNAD-zh-voice-remake.zip)（684 MiB）。解压后运行自带的安装器。
+**重制版一键安装**可以用 [CLANNAD-zh-voice-remake.zip](https://github.com/lolunsy/clannad-zh-voice/releases/download/v7.8-r1/CLANNAD-zh-voice-remake.zip)（684 MiB）。解压后运行自带的安装器。
 
 Windows 安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文件夹里再运行。它会检查旁边的「语音」文件夹，缺了会提示。
 以后只更新安装程序时，重新下对应的小文件即可，语音文件夹不用动。
@@ -30,17 +32,17 @@ Windows 安装程序要放进语音包解压出来的 `CLANNAD中文语音` 文�
 3. 运行它，路径选择重制版目录。
 4. 从原来的游戏图标进入。桌面会多一个「CLANNAD 中文语音」。
 
-升级时请先关闭游戏，将 v7.8 解压到新文件夹，再运行 1.0.3 重制版安装器。请保留包内的 `v7.6-撤回旧语音.txt`。安装器会核对待撤回文件，把与 v7.5-r1 公开版匹配的旧语音备份到游戏目录的 `zh-voice/backup-v7.5-r1`。若更早的版本或自定义语音仍在生效，请按该清单核对。v7.7 已重新录制 `voice-342603780.ogg`，请保留新文件。若仍有早期版本的 `voice-450203360.ogg`，请将它备份到游戏外。
+升级时请先关闭游戏，将 v7.8 解压到新文件夹，再运行 1.0.4 重制版安装器。请保留包内的 `v7.6-撤回旧语音.txt`。安装器会核对待撤回文件，把与 v7.5-r1 公开版匹配的旧语音备份到游戏目录的 `zh-voice/backup-v7.5-r1`。若更早的版本或自定义语音仍在生效，请按该清单核对。v7.7 已重新录制 `voice-342603780.ogg`，请保留新文件。若仍有早期版本的 `voice-450203360.ogg`，请将它备份到游戏外。
 
-请选择使用原版游戏资源的 Windows 外接版。不同版本的 `standard.pak` 大小会变化，不能只靠文件大小判断。已在基于上游 v2.2.0 源码构建的外接版中验证中文播放。
+本包覆盖《CLANNAD》本篇。[重制版 v2.2.2](https://github.com/MuRongxin/CLANNAD-remake/releases/tag/v2.2.2) 新增的《智代 After》使用独立语音，本包未提供该篇章配音。换版本前先确认新游戏可以单独启动，再将 v7.8 装进新目录。请勿把旧版本的程序和资源包混用。
 
-公开的一键合集提供语音和安装器。游戏内热切换需要与 `standard.pak` 匹配的 `程序/clannad-remake.patched.exe`。装上匹配补丁后即可在「设置 → 角色语音」切换。使用官方程序时，可以在进游戏前用桌面的「CLANNAD 中文语音」选择语言。
+使用作者原程序时，安装后默认读取中文。想听日语，可从桌面的「CLANNAD 中文语音」启动。公开合集不含修改版游戏程序。要在游戏中切换语言，需使用与该版本匹配的切换程序。
 
 **重制版游戏内选择汉语**（已安装匹配的热切换补丁）
 
 ![重制版环境设置的角色语音标签，当前已选择汉语](docs/screenshots/remake-voice-language.png)
 
-需要自行构建热切换程序时，可在重制版 v2.1.1 源码提交 `491f0c7a` 上应用源码补丁，按上游说明构建 Windows 外接版，再把生成的程序改名为 `clannad-remake.patched.exe` 放入语音包旁的「程序」目录。 [热切换源码补丁及安装器发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v7.8)
+在 Windows 上，使用 [v2.2.2 对应的源码](https://github.com/MuRongxin/CLANNAD-remake/tree/e481fdbed9f9925819d0a17ba9faf23af476ee95) 和作者原版 standard.pak 构建的切换版已验证开场、中文播放、日语切换和缺音回退。请按 [v2.2.2 切换补丁与构建说明](patches/windows-v2.2.2/构建与使用.md) 自行构建，放在原程序旁单独启动。v2.1.1 的补丁仅适用于对应旧版。作者重新发布的稳定版原程序已在测试机通过启动与播放检查。原先下载的同名旧包如有启动异常，请重新下载稳定版并单独解压。
 
 v7.8 相比 v7.7 公开版更新了 104 条中文语音。重点调整礼堂、花田等剧情的喊声、哭腔和换气，也重做了春原挨踢后的惨叫。语音总数不变。 [v7.8 版本说明](https://github.com/lolunsy/clannad-zh-voice/releases/tag/v7.8)
 
@@ -64,7 +66,7 @@ Steam「验证游戏文件完整性」会把语音恢复成日语。再运行一
 
 ## Android 重制版语音
 
-语音助手独立安装，支持 Android 8 及以上。它从手机上已下载的 ZIP 导入中文语音，并在首次切换时备份日语。请选重制版正在直接读取的原版资源目录，切换前完全退出重制版，完成后重新打开。Android 15 模拟器已通过游戏内中文播放和恢复日语。手机真机和开启「游戏资源加速」的路径仍待实测。 [手机安装与恢复教程](docs/android.md) · [安卓助手发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/android-assistant-v0.1.0)
+语音助手独立安装，支持 Android 8 及以上。它从手机上已下载的 ZIP 导入中文语音，并在首次切换时备份日语。请选重制版正在直接读取的原版资源目录，切换前完全退出重制版，完成后重新打开。Android 15 模拟器已验证 v2.1.1 升级到 v2.2.2、使用 v7.8 读旧档听中文、恢复日语。旧目录缺少 `dat` 和 `g00` 时，请从玩家自备原版补齐，保留原有的 `koe`。手机真机和开启「游戏资源加速」的路径仍待实测。 [手机安装与恢复教程](docs/android.md) · [安卓助手发布页](https://github.com/lolunsy/clannad-zh-voice/releases/tag/android-assistant-v0.1.0)
 
 ## 感谢重制版
 
